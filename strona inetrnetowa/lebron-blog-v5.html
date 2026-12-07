@@ -66,19 +66,55 @@ footer{text-align:center;padding:24px;color:#cdbfe0;font-size:.9rem}
 #score td,#score th{padding:8px 6px;border-bottom:1px solid #e6dff0;text-align:center;width:auto}
 #score th{background:var(--purple);color:#fff}
 #score td:first-child{color:inherit}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chips button{background:rgba(255,255,255,.12);color:#fff;border:2px solid transparent}
+.chips button.on{background:var(--gold);color:var(--dark)}
+.news{background:rgba(255,255,255,.96);border-radius:14px;padding:18px 20px;margin-bottom:14px;border-left:6px solid var(--purple);box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.news.pin{border-left-color:var(--gold)}
+.news h3{font-size:1.2rem;margin:4px 0}
+.badge{display:inline-block;background:var(--purple);color:#fff;border-radius:20px;padding:2px 12px;font-size:.8rem;font-weight:700;margin-right:8px}
+.news a{color:var(--purple);font-weight:600}
+select{width:100%;padding:10px;border:2px solid #d8cbe8;border-radius:10px;font:inherit;background:#fff}
+select:focus{outline:none;border-color:var(--purple)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid #e6dff0}
+.item span{flex:1;min-width:180px}.item small{display:block;opacity:.7}
+.item .acts{margin:0}.item button{font-size:.8rem;padding:6px 12px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;color:var(--purple)}
+.chk input{width:auto}
+#panel h3{color:var(--purple);margin-bottom:6px}
+.acts.wrap{flex-wrap:wrap}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#dlg{display:none;position:fixed;inset:0;background:rgba(27,16,48,.8);z-index:50;align-items:center;justify-content:center;padding:16px}
+#dlg.open{display:flex}
+#dlg .box{background:#fff;border-radius:14px;padding:22px;max-width:380px;width:100%;border-top:5px solid var(--gold)}
+#dlg p{font-weight:600;color:var(--purple);margin-bottom:10px}
+#gate{display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;padding:16px;background:rgba(27,16,48,.88)}
+body.lock #gate{display:flex}
+body.lock header,body.lock main,body.lock footer{display:none}
+#gate .box{background:#fff;border-radius:14px;padding:26px;max-width:380px;width:100%;border-top:5px solid var(--gold)}
+#gate h2{margin:0 0 6px;padding:0;border:0;color:var(--purple)}
+#who{display:none;margin-top:12px;font-size:.9rem}
+body.in #who{display:block}
+#who button{padding:5px 14px;font-size:.8rem;margin-left:8px}
+body.in label[for=fP],body.in #fP{display:none}
 </style>
 </head>
-<body>
+<body class="lock">
 <div id="bg"></div><div id="veil"></div>
 <header>
   <h1>LeBron <span>James</span></h1>
   <p>Blog o królu parkietu 🏀 💜💛</p>
   <nav>
     <a href="#home" data-p="home">Blog</a>
+    <a href="#news" data-p="news">📰 Aktualności</a>
     <a href="#ciekawostki" data-p="ciekawostki">Ciekawostki</a>
     <a href="#malo" data-p="malo">Mało znane ciekawostki</a>
     <a href="#gra" data-p="gra">🏀 Minigra</a>
+    <a href="#panel" data-p="panel">⚙ Panel admina</a>
   </nav>
+  <div id="who">👤 Zalogowany: <b id="whoName"></b><button id="outBtn">Wyloguj</button></div>
 </header>
 
 <main>
@@ -98,6 +134,13 @@ footer{text-align:center;padding:24px;color:#cdbfe0;font-size:.9rem}
   <div class="admin"><h2 style="margin:0">Wpisy na blogu</h2><button id="logoBtn" class="sec">🖼 Zmień logo w tle</button></div>
   <input type="file" id="logoFile" accept="image/*" style="display:none">
   <div id="posts"></div>
+</section>
+
+<!-- AKTUALNOŚCI -->
+<section class="page" id="news">
+  <h2>📰 Centrum aktualności</h2>
+  <div class="chips" id="chips"></div>
+  <div id="newsList"></div>
 </section>
 
 <!-- CIEKAWOSTKI -->
@@ -224,10 +267,66 @@ footer{text-align:center;padding:24px;color:#cdbfe0;font-size:.9rem}
     <div class="acts"><button class="del" id="clearScore">Wyczyść tabelę</button></div>
   </div>
 </section>
+<!-- PANEL ADMINA -->
+<section class="page" id="panel">
+  <h2>⚙ Panel admina</h2>
+  <div class="card" id="login">
+    <label for="lP">Hasło właściciela</label><input id="lP" type="password" autocomplete="off">
+    <div class="err" id="lErr"></div>
+    <div class="acts"><button id="lBtn">Zaloguj</button></div>
+  </div>
+  <div id="dash" style="display:none">
+    <div class="stats">
+      <div class="stat"><b id="sPosts">0</b>wpisy na blogu</div><div class="stat"><b id="sNews">0</b>aktualności</div><div class="stat"><b id="sScores">0</b>wyniki w minigrze</div>
+    </div>
+    <h2>Aktualności</h2>
+    <div class="card">
+      <h3>Dodaj lub edytuj aktualność</h3>
+      <label for="nT">Tytuł</label><input id="nT" maxlength="120">
+      <div class="row">
+        <div><label for="nCat">Kategoria</label><select id="nCat"></select></div>
+        <div><label for="nD">Data</label><input id="nD" type="date"></div>
+      </div>
+      <label for="nTx">Treść</label><textarea id="nTx" style="min-height:100px"></textarea>
+      <label for="nL">Link do źródła (opcjonalnie)</label><input id="nL" placeholder="https://...">
+      <label class="chk"><input type="checkbox" id="nPin"> Przypnij na górze</label>
+      <div class="err" id="nErr"></div>
+      <div class="acts"><button id="nSave">Dodaj aktualność</button><button class="sec" id="nCancel">Anuluj</button></div>
+    </div>
+    <div class="card"><h3>Wszystkie aktualności</h3><div id="aNews"></div></div>
+    <h2>Wpisy na blogu</h2>
+    <div class="card"><div id="aPosts"></div></div>
+    <h2>Ustawienia strony</h2>
+    <div class="card">
+      <div class="acts wrap">
+        <button class="sec" id="aLogo">🖼 Zmień logo w tle</button><button class="sec" id="aLogoReset">Przywróć domyślne logo</button>
+        <button class="del" id="aScores">Wyczyść wyniki minigry</button>
+      </div>
+      <div class="acts wrap">
+        <button id="aExp">⬇ Pobierz kopię zapasową</button><button id="aImp">⬆ Wczytaj kopię zapasową</button>
+        <button class="sec" id="aOut">Wyloguj</button>
+      </div>
+      <input type="file" id="aFile" accept="application/json,.json" style="display:none">
+    </div>
+  </div>
+</section>
 </main>
 
 <footer>© Blog o LeBronie Jamesie – projekt szkolny 💜💛</footer>
 
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gT"><div class="box">
+  <h2 id="gT">Zaloguj się</h2>
+  <p>Aby wejść na blog, wpisz dowolny login i hasło.</p>
+  <label for="gU">Login</label><input id="gU" maxlength="30" autocomplete="username" autofocus>
+  <label for="gP">Hasło</label><input id="gP" type="password" autocomplete="current-password">
+  <div class="err" id="gErr"></div>
+  <div class="acts"><button id="gBtn">Zaloguj</button></div>
+</div></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dMsg"><div class="box">
+  <p id="dMsg"></p><input id="dP" type="password" autocomplete="off" placeholder="Hasło właściciela" aria-label="Hasło właściciela">
+  <div class="err" id="dErr"></div>
+  <div class="acts"><button id="dOk">Potwierdź</button><button class="sec" id="dNo">Anuluj</button></div>
+</div></div>
 <script>
 const PASS='Lebron', KEY='lebronPosts', LKEY='lebronLogo';
 const $=id=>document.getElementById(id);
@@ -240,7 +339,16 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(posts))}catch(e){}}
 let posts=load()||[{id:1,title:'Witaj na blogu o LeBronie Jamesie!',author:'Admin',color:0,date:new Date().toLocaleDateString('pl-PL'),content:'LeBron James to jeden z najlepszych koszykarzy w historii. Na tym blogu znajdziesz moje wpisy o jego karierze, meczach i osiągnięciach.\n\nWszystkie informacje o nim znajdziesz w zakładce „Ciekawostki”, a mniej znane fakty w „Mało znane ciekawostki”.'}];
 function setLogo(){let l=null;try{l=localStorage.getItem(LKEY)}catch(e){}
  document.documentElement.style.setProperty('--logo',l?'url("'+l+'")':defLogo)}
-function ask(){const v=prompt('Podaj hasło właściciela:');if(v===null)return false;if(v===PASS)return true;alert('Błędne hasło!');return false}
+let dCb=null,dNeed=false;
+function openD(msg,cb,need,canc){$('dMsg').textContent=msg;$('dP').style.display=need?'':'none';$('dP').value='';$('dErr').textContent='';
+ $('dNo').style.display=canc?'':'none';dCb=cb;dNeed=need;$('dlg').classList.add('open');(need?$('dP'):$('dOk')).focus()}
+function ask(cb,msg,conf){if(isAdmin&&!conf)return cb();openD(msg||'Podaj hasło właściciela, aby kontynuować.',cb,!isAdmin,true)}
+function note(m){openD(m,null,false,false)}
+const dClose=()=>{$('dlg').classList.remove('open');dCb=null};
+$('dNo').onclick=dClose;
+$('dOk').onclick=()=>{if(dNeed&&$('dP').value!==PASS){$('dErr').textContent='Błędne hasło!';return}const f=dCb;dClose();if(f)f()};
+$('dP').onkeydown=e=>{if(e.key==='Enter')$('dOk').click()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dClose()});
 function swatches(){const c=$('colors');c.innerHTML='';
  COLORS.forEach((k,i)=>{const b=document.createElement('button');b.type='button';b.title=k.n;b.className='sw'+(i===color?' sel':'');b.style.background=k.bg;b.onclick=()=>{color=i;swatches()};c.append(b)})}
 function render(){
@@ -253,30 +361,30 @@ function render(){
   const m=document.createElement('div');m.className='meta';m.textContent='✍ '+p.author+'  •  '+p.date+(p.edited?' (edytowano)':'');
   const t=document.createElement('div');t.className='txt';t.textContent=p.content;
   const a=document.createElement('div');a.className='acts';
-  const e=document.createElement('button');e.textContent='✏ Edytuj';e.onclick=()=>{if(ask())openForm(p)};
+  const e=document.createElement('button');e.textContent='✏ Edytuj';e.onclick=()=>ask(()=>openForm(p));
   const c=document.createElement('button');c.className='sec';c.textContent='🎨 Zmień kolor';
-  c.onclick=()=>{if(ask()){p.color=((p.color||0)+1)%COLORS.length;save();render()}};
+  c.onclick=()=>ask(()=>{p.color=((p.color||0)+1)%COLORS.length;save();render()});
   const x=document.createElement('button');x.className='del';x.textContent='🗑 Usuń';
-  x.onclick=()=>{if(confirm('Usunąć ten wpis?')&&ask()){posts=posts.filter(q=>q.id!==p.id);save();render()}};
+  x.onclick=()=>ask(()=>{posts=posts.filter(q=>q.id!==p.id);save();render()},'Usunąć ten wpis?',1);
   a.append(e,c,x);d.append(h,m,t,a);box.append(d)});
 }
 function openForm(p){
  editId=p?p.id:null;color=p?(p.color||0):0;
  $('formTitle').textContent=p?'✏ Edytuj wpis':'✍ Nowy wpis';
  $('saveBtn').textContent=p?'Zapisz zmiany':'Opublikuj';
- $('fT').value=p?p.title:'';$('fA').value=p?p.author:'';$('fC').value=p?p.content:'';$('fP').value='';$('err').textContent='';
+ $('fT').value=p?p.title:'';$('fA').value=p?p.author:$('whoName').textContent;$('fC').value=p?p.content:'';$('fP').value='';$('err').textContent='';
  swatches();if(p)$('form').scrollIntoView({behavior:'smooth'})}
 $('cancelBtn').onclick=()=>openForm(null);
 $('saveBtn').onclick=()=>{
  const t=$('fT').value.trim(),a=$('fA').value.trim(),c=$('fC').value.trim();
  if(!t||!a||!c){$('err').textContent='Wypełnij tytuł, autora i treść wpisu.';return}
- if($('fP').value!==PASS){$('err').textContent='Błędne hasło właściciela.';return}
+ if(!isAdmin&&$('fP').value!==PASS){$('err').textContent='Błędne hasło właściciela.';return}
  if(editId){const p=posts.find(q=>q.id===editId);Object.assign(p,{title:t,author:a,content:c,color:color,edited:true})}
  else posts.unshift({id:Date.now(),title:t,author:a,content:c,color:color,date:new Date().toLocaleDateString('pl-PL')});
  save();openForm(null);render()};
-$('logoBtn').onclick=()=>{if(ask())$('logoFile').click()};
+$('logoBtn').onclick=()=>ask(()=>$('logoFile').click());
 $('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;
- const r=new FileReader();r.onload=()=>{try{localStorage.setItem(LKEY,r.result)}catch(x){alert('Plik jest za duży.');return}setLogo()};r.readAsDataURL(f)};
+ const r=new FileReader();r.onload=()=>{try{localStorage.setItem(LKEY,r.result)}catch(x){note('Plik jest za duży.');return}setLogo()};r.readAsDataURL(f)};
 
 
 /* ===== MINIGRA ===== */
@@ -333,7 +441,7 @@ $('saveScore').onclick=()=>{
  G.saved=true;renderScores();
  say(best&&G.pts>0?'🏅 Nowy rekord tabeli: '+G.pts+' pkt! Brawo, '+name+'!':'Wynik zapisany: '+name+' – '+G.pts+' pkt.')};
 $('again').onclick=newGame;
-$('clearScore').onclick=()=>{if(ask()){try{localStorage.removeItem(SKEY)}catch(e){}renderScores()}};
+$('clearScore').onclick=()=>ask(()=>{try{localStorage.removeItem(SKEY)}catch(e){}renderScores()},'Wyczyścić tabelę wyników?',1);
 $('mFt').onclick=()=>setMode('ft');$('mTp').onclick=()=>setMode('tp');
 $('shootBtn').onclick=shoot;cv.onclick=shoot;
 document.addEventListener('keydown',e=>{
@@ -387,13 +495,106 @@ function draw(){
 function loop(){if($('gra').classList.contains('active')){update();draw()}requestAnimationFrame(loop)}
 function startGame(){newGame();renderScores();loop()}
 
+/* ===== AKTUALNOŚCI + PANEL ADMINA ===== */
+const NKEY='lebronNews',CATS=['Mecze','Rekordy','Transfery','Poza parkietem'];
+const NSEED=[
+ {id:1,title:'Pierwszy w historii z 40 000 punktów',cat:'Rekordy',date:'2024-03-02',pin:true,link:'',text:'LeBron James jako pierwszy zawodnik w historii NBA przekroczył 40 000 punktów w sezonach zasadniczych.'},
+ {id:2,title:'Ojciec i syn razem na parkiecie',cat:'Mecze',date:'2024-10-22',pin:false,link:'',text:'Razem z synem Bronnym wystąpił w jednym meczu Lakers – to pierwszy taki przypadek w historii ligi.'},
+ {id:3,title:'Trzecie olimpijskie złoto',cat:'Mecze',date:'2024-08-10',pin:false,link:'',text:'Reprezentacja USA z LeBronem w składzie wygrała turniej olimpijski w Paryżu.'}];
+let news=(()=>{try{const a=JSON.parse(localStorage.getItem(NKEY));if(Array.isArray(a))return a}catch(e){}return null})()||NSEED;
+let nEdit=null,nFilter='Wszystkie',isAdmin=false;
+const saveNews=()=>{try{localStorage.setItem(NKEY,JSON.stringify(news))}catch(e){}};
+const fmt=d=>{const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'})};
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const sorted=()=>[...news].sort((a,b)=>((b.pin?1:0)-(a.pin?1:0))||(b.date||'').localeCompare(a.date||''));
+const refresh=()=>{renderNews();renderAdmin()};
+const _render=render;render=()=>{_render();renderAdmin()};
+
+function renderNews(){
+ const ch=$('chips');ch.innerHTML='';
+ ['Wszystkie',...CATS].forEach(c=>{const b=mk('button',c===nFilter?'on':'',c);b.onclick=()=>{nFilter=c;renderNews()};ch.append(b)});
+ const box=$('newsList');box.innerHTML='';
+ const l=sorted().filter(n=>nFilter==='Wszystkie'||n.cat===nFilter);
+ if(!l.length){box.append(mk('div','card','Brak aktualności w tej kategorii.'));return}
+ l.forEach(n=>{const d=mk('article','news'+(n.pin?' pin':''));
+  const m=mk('div','meta');m.append(mk('span','badge',n.cat),document.createTextNode((n.pin?'📌 ':'')+fmt(n.date)));
+  d.append(m,mk('h3','',n.title),mk('div','txt',n.text));
+  if(/^https?:\/\//i.test(n.link||'')){const a=mk('a','','Czytaj więcej');a.href=n.link;a.target='_blank';a.rel='noopener noreferrer';const q=mk('p');q.style.marginTop='8px';q.append(a);d.append(q)}
+  box.append(d)})}
+
+function row(t,s,btns){const r=mk('div','item'),i=mk('span','',t);i.append(mk('small','',s));
+ const a=mk('div','acts');btns.forEach(([x,c,f])=>{const b=mk('button',c,x);b.onclick=f;a.append(b)});r.append(i,a);return r}
+function renderAdmin(){
+ $('login').style.display=isAdmin?'none':'';$('dash').style.display=isAdmin?'':'none';
+ if(!isAdmin)return;
+ let sc=0;try{sc=(JSON.parse(localStorage.getItem(SKEY))||[]).length}catch(e){}
+ $('sPosts').textContent=posts.length;$('sNews').textContent=news.length;$('sScores').textContent=sc;
+ const an=$('aNews');an.innerHTML='';
+ if(!news.length)an.textContent='Brak aktualności. Dodaj pierwszą w formularzu powyżej.';
+ sorted().forEach(n=>an.append(row((n.pin?'📌 ':'')+n.title,n.cat+' • '+fmt(n.date),[
+  ['✏ Edytuj','',()=>editNews(n)],
+  [n.pin?'Odepnij':'📌 Przypnij','sec',()=>{n.pin=!n.pin;saveNews();refresh()}],
+  ['🗑 Usuń','del',()=>ask(()=>{news=news.filter(q=>q.id!==n.id);saveNews();refresh()},'Usunąć tę aktualność?',1)]])));
+ const ap=$('aPosts');ap.innerHTML='';
+ if(!posts.length)ap.textContent='Brak wpisów na blogu.';
+ posts.forEach(p=>ap.append(row(p.title,p.author+' • '+p.date,[
+  ['✏ Edytuj','',()=>{openForm(p);$('fP').value=PASS;location.hash='#home'}],
+  ['🗑 Usuń','del',()=>ask(()=>{posts=posts.filter(q=>q.id!==p.id);save();render()},'Usunąć ten wpis?',1)]])))}
+
+function editNews(n){nEdit=n?n.id:null;
+ const nc=$('nCat');if(!nc.options.length)CATS.forEach(c=>nc.add(new Option(c,c)));
+ $('nT').value=n?n.title:'';$('nTx').value=n?n.text:'';$('nL').value=n?n.link||'':'';
+ $('nD').value=n?n.date:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ nc.value=n&&CATS.includes(n.cat)?n.cat:CATS[0];$('nPin').checked=!!(n&&n.pin);
+ $('nErr').textContent='';$('nSave').textContent=n?'Zapisz zmiany':'Dodaj aktualność';
+ if(n)$('nT').scrollIntoView({behavior:'smooth',block:'center'})}
+$('nSave').onclick=()=>{
+ const t=$('nT').value.trim(),x=$('nTx').value.trim(),d=$('nD').value,l=$('nL').value.trim();
+ if(!t||!x||!d){$('nErr').textContent='Wypełnij tytuł, datę i treść.';return}
+ if(l&&!/^https?:\/\//i.test(l)){$('nErr').textContent='Link musi zaczynać się od http:// lub https://.';return}
+ const o={title:t,text:x,date:d,link:l,cat:$('nCat').value,pin:$('nPin').checked};
+ if(nEdit)Object.assign(news.find(q=>q.id===nEdit),o);else news.push({id:Date.now(),...o});
+ saveNews();editNews(null);refresh()};
+$('nCancel').onclick=()=>editNews(null);
+
+$('lBtn').onclick=()=>{if($('lP').value===PASS){isAdmin=true;$('lP').value='';$('lErr').textContent='';renderAdmin()}else $('lErr').textContent='Błędne hasło właściciela.'};
+$('lP').onkeydown=e=>{if(e.key==='Enter')$('lBtn').click()};
+$('aOut').onclick=()=>logout();
+$('aLogo').onclick=()=>$('logoFile').click();
+$('aLogoReset').onclick=()=>{try{localStorage.removeItem(LKEY)}catch(e){}setLogo()};
+$('aScores').onclick=()=>ask(()=>{try{localStorage.removeItem(SKEY)}catch(e){}renderScores();renderAdmin()},'Wyczyścić tabelę wyników minigry?',1);
+$('aExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({posts,news},null,1)],{type:'application/json'}));a.download='lebron-blog-kopia.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('aImp').onclick=()=>$('aFile').click();
+$('aFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);
+  const ok=Array.isArray(d.posts)&&Array.isArray(d.news)&&d.posts.every(p=>p&&typeof p.title==='string'&&typeof p.content==='string')&&d.news.every(n=>n&&typeof n.title==='string'&&typeof n.text==='string'&&typeof n.date==='string');
+  if(!ok)throw 0;
+  ask(()=>{posts=d.posts;news=d.news;save();saveNews();render();refresh()},'Zastąpić obecne wpisy i aktualności danymi z pliku?',1)}catch(x){note('To nie jest poprawny plik kopii zapasowej.')}};r.readAsText(f)};
+
+/* ===== LOGOWANIE DO STRONY ===== */
+const UKEY='lebronUser';
+function enter(u){isAdmin=true;document.body.classList.remove('lock');document.body.classList.add('in');
+ $('whoName').textContent=u;openForm(null);renderAdmin();show()}
+function login(){const u=$('gU').value.trim(),pw=$('gP').value;
+ if(!u){$('gErr').textContent='Wpisz login.';return}
+ if(pw!==PASS){$('gErr').textContent='Błędne hasło.';$('gP').value='';return}
+ try{sessionStorage.setItem(UKEY,u)}catch(e){}
+ $('gP').value='';$('gErr').textContent='';enter(u)}
+function logout(){try{sessionStorage.removeItem(UKEY)}catch(e){}
+ isAdmin=false;document.body.classList.remove('in');document.body.classList.add('lock');
+ $('whoName').textContent='';$('gU').value='';renderAdmin();location.hash='#home';$('gU').focus()}
+$('gBtn').onclick=login;
+$('gate').onkeydown=e=>{if(e.key==='Enter')login()};
+$('outBtn').onclick=logout;
+
 const links=document.querySelectorAll('nav a');
 function show(){let id=(location.hash||'#home').slice(1);
  if(!$(id)||!$(id).classList.contains('page'))id='home';
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
  links.forEach(a=>a.classList.toggle('active',a.dataset.p===id));window.scrollTo(0,0)}
 window.addEventListener('hashchange',show);
-setLogo();openForm(null);render();show();startGame();
+setLogo();openForm(null);editNews(null);render();renderNews();show();startGame();
+try{const u=sessionStorage.getItem(UKEY);if(u)enter(u)}catch(e){}
 </script>
 </body>
 </html>

@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeBron James – Blog</title>
+<style>
+:root{--purple:#552583;--gold:#fdb927;--dark:#1b1030;--text:#231a33}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Segoe UI,Arial,sans-serif;color:var(--text);line-height:1.65;background:var(--dark);min-height:100vh}
+#bg{position:fixed;inset:0;z-index:-2;background:var(--dark) center/min(80vw,80vh) no-repeat;background-image:var(--logo)}
+#veil{position:fixed;inset:0;z-index:-1;background:rgba(27,16,48,.72)}
+header{background:linear-gradient(135deg,rgba(27,16,48,.95),rgba(85,37,131,.95));color:#fff;text-align:center;padding:34px 16px 18px;border-bottom:4px solid var(--gold)}
+header h1{font-size:clamp(2rem,6vw,3.4rem);letter-spacing:2px}
+header h1 span{color:var(--gold)}
+header p{opacity:.85;margin-top:4px}
+nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+nav a{color:#fff;text-decoration:none;padding:9px 20px;border-radius:30px;font-weight:600;border:2px solid transparent}
+nav a:hover{border-color:var(--gold)}
+nav a.active{background:var(--gold);color:var(--dark)}
+main{max-width:940px;margin:28px auto;padding:0 16px}
+.page{display:none}.page.active{display:block}
+h2{color:var(--gold);margin:26px 0 10px;border-left:6px solid var(--gold);padding-left:12px}
+.card,.post{background:rgba(255,255,255,.96);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.post{border-top:5px solid var(--gold)}
+.post h3{font-size:1.4rem}
+.meta{font-size:.85rem;opacity:.8;margin:2px 0 10px}
+.txt{white-space:pre-wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--purple);color:#fff;border-radius:14px;padding:16px;text-align:center;border:2px solid var(--gold)}
+.stat b{display:block;font-size:1.8rem;color:var(--gold)}
+table{width:100%;border-collapse:collapse}
+td{padding:8px 6px;border-bottom:1px solid #e6dff0}
+td:first-child{font-weight:600;color:var(--purple);width:42%}
+ul{padding-left:22px}li{margin:5px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.fact{background:rgba(255,255,255,.96);border-top:5px solid var(--gold);border-radius:12px;padding:16px}
+.fact h3{color:var(--purple);font-size:1.05rem;margin-bottom:4px}
+.rare{border-top-color:var(--purple)}.rare h3::before{content:"🔍 "}
+.record{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.96);border-radius:12px;padding:12px 16px;margin-bottom:9px}
+.record .n{background:var(--gold);color:var(--dark);font-weight:800;border-radius:50%;min-width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+button,.btn{background:var(--gold);color:var(--dark);border:0;padding:9px 18px;border-radius:30px;font-weight:700;cursor:pointer;font-size:.95rem}
+button.sec{background:var(--purple);color:#fff}
+button.del{background:#b3261e;color:#fff}
+button:hover{filter:brightness(1.08)}
+.admin{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:14px}
+label{display:block;font-weight:600;color:var(--purple);margin:10px 0 4px}
+input,textarea{width:100%;padding:10px;border:2px solid #d8cbe8;border-radius:10px;font:inherit}
+input:focus,textarea:focus{outline:none;border-color:var(--purple)}
+textarea{min-height:150px;resize:vertical}
+.acts{display:flex;gap:8px;margin-top:10px}
+.err{color:#b3261e;font-weight:600;margin-top:8px;min-height:1.2em}
+.colors{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0}.sw{width:36px;height:36px;border-radius:50%;border:3px solid #d8cbe8;padding:0}.sw.sel{border-color:#000;box-shadow:0 0 0 3px var(--gold)}.post .acts button{font-size:.85rem;padding:7px 14px}
+footer{text-align:center;padding:24px;color:#cdbfe0;font-size:.9rem}
+
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:12px}
+.hud div{background:var(--purple);color:#fff;border:2px solid var(--gold);border-radius:12px;padding:10px;text-align:center}
+.hud b{display:block;font-size:1.6rem;color:var(--gold)}
+#cv{width:100%;height:auto;border-radius:12px;display:block;cursor:pointer;background:#1b1030}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.modes button.on{background:var(--purple);color:var(--gold);outline:3px solid var(--gold)}
+#shootBtn{font-size:1.2rem;padding:12px 34px}
+#msg{margin-top:12px;padding:12px;border-radius:10px;background:#f1eaf8;color:var(--purple);font-weight:700;min-height:48px}
+#over{display:none;margin-top:12px;padding:14px;border:3px solid var(--gold);border-radius:12px;background:#fff8e5}
+#over.open{display:block}
+#score td,#score th{padding:8px 6px;border-bottom:1px solid #e6dff0;text-align:center;width:auto}
+#score th{background:var(--purple);color:#fff}
+#score td:first-child{color:inherit}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chips button{background:rgba(255,255,255,.12);color:#fff;border:2px solid transparent}
+.chips button.on{background:var(--gold);color:var(--dark)}
+.news{background:rgba(255,255,255,.96);border-radius:14px;padding:18px 20px;margin-bottom:14px;border-left:6px solid var(--purple);box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.news.pin{border-left-color:var(--gold)}
+.news h3{font-size:1.2rem;margin:4px 0}
+.badge{display:inline-block;background:var(--purple);color:#fff;border-radius:20px;padding:2px 12px;font-size:.8rem;font-weight:700;margin-right:8px}
+.news a{color:var(--purple);font-weight:600}
+select{width:100%;padding:10px;border:2px solid #d8cbe8;border-radius:10px;font:inherit;background:#fff}
+select:focus{outline:none;border-color:var(--purple)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid #e6dff0}
+.item span{flex:1;min-width:180px}.item small{display:block;opacity:.7}
+.item .acts{margin:0}.item button{font-size:.8rem;padding:6px 12px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;color:var(--purple)}
+.chk input{width:auto}
+#panel h3{color:var(--purple);margin-bottom:6px}
+.acts.wrap{flex-wrap:wrap}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#dlg{display:none;position:fixed;inset:0;background:rgba(27,16,48,.8);z-index:50;align-items:center;justify-content:center;padding:16px}
+#dlg.open{display:flex}
+#dlg .box{background:#fff;border-radius:14px;padding:22px;max-width:380px;width:100%;border-top:5px solid var(--gold)}
+#dlg p{font-weight:600;color:var(--purple);margin-bottom:10px}
+#gate{display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;padding:16px;background:rgba(27,16,48,.88)}
+body.lock #gate{display:flex}
+body.lock header,body.lock main,body.lock footer{display:none}
+#gate .box{background:#fff;border-radius:14px;padding:26px;max-width:380px;width:100%;border-top:5px solid var(--gold)}
+#gate h2{margin:0 0 6px;padding:0;border:0;color:var(--purple)}
+#who{display:none;margin-top:12px;font-size:.9rem}
+body.in #who{display:block}
+#who button{padding:5px 14px;font-size:.8rem;margin-left:8px}
+body.in label[for=fP],body.in #fP{display:none}
+#bday{font-weight:700;color:var(--purple);text-align:center;font-size:1.05rem}
+.lk{background:#fff;color:#b3261e;border:2px solid #b3261e}
+#qBox h3{color:var(--purple);margin:4px 0 12px;font-size:1.3rem}
+.qopts{display:grid;gap:8px;margin-bottom:12px}
+.qo{text-align:left;border-radius:12px;background:#f1eaf8;color:var(--purple);padding:12px 16px}
+.qo.ok{background:#1a9d4a;color:#fff}.qo.bad{background:#b3261e;color:#fff}.qo.dim{opacity:.5}
+.qf{font-weight:700;margin:6px 0 10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.wd{text-align:center;color:var(--purple);font-weight:700;font-size:.85rem}
+.day{aspect-ratio:1;min-height:46px;border-radius:12px;padding:0;font-size:1.05rem;background:var(--purple);color:#fff;border:2px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.day small{font-size:1rem}
+.day.open{background:var(--gold);color:var(--dark)}
+.day.lock{background:#e6dff0;color:#8a7da0;border-color:#e6dff0;cursor:not-allowed}
+.day.today{outline:3px solid var(--dark);outline-offset:2px}
+#calRew h3{color:var(--purple);margin:4px 0}
+.big{text-align:center;margin-bottom:6px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:96px;padding:8px 4px;border-radius:12px;background:#f1eaf8;color:var(--purple);border:2px dashed #d8cbe8;font-size:.72rem;font-weight:600;line-height:1.2;text-align:center}
+.slot.has{background:#fff8e5;border:2px solid var(--gold)}
+.slot i{font-style:normal;font-size:1.6rem;opacity:.5}
+.slot:disabled{cursor:default}
+.prod{text-align:center}
+.prod .price{font-size:1.2rem;font-weight:800;color:var(--purple);margin:4px 0 10px}
+.cartbar{position:sticky;top:8px;z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--gold);color:var(--dark);border-radius:14px;padding:10px 16px;margin-bottom:14px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.cartbar button{background:var(--purple);color:#fff}
+#who a{color:var(--gold);font-weight:700;margin-left:14px;text-decoration:none}
+.tl{border-left:4px solid var(--gold);margin-left:8px;padding-left:20px}
+.tl div{position:relative;margin:0 0 14px}
+.tl div::before{content:"";position:absolute;left:-32px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--purple);border:3px solid var(--gold)}
+.tl b{color:var(--purple)}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px;margin:12px auto}
+.mc{aspect-ratio:1;border-radius:12px;background:var(--purple);color:var(--gold);border:2px solid var(--gold);font-size:1.6rem;padding:0;display:flex;align-items:center;justify-content:center}
+.mc.up{background:#fff8e5}.mc.done{background:var(--gold)}.mc:disabled{cursor:default}
+.off{opacity:.55}
+</style>
+</head>
+<body class="lock">
+<div id="bg"></div><div id="veil"></div>
+<header>
+  <h1>LeBron <span>James</span></h1>
+  <p>Blog o królu parkietu 🏀 💜💛</p>
+  <nav>
+    <a href="#home" data-p="home">Blog</a>
+    <a href="#news" data-p="news">📰 Aktualności</a>
+    <a href="#ciekawostki" data-p="ciekawostki">Ciekawostki</a>
+    <a href="#malo" data-p="malo">Mało znane ciekawostki</a>
+    <a href="#gra" data-p="gra">🏀 Minigra</a>
+    <a href="#sklep" data-p="sklep">🛍 Sklep</a>
+    <a href="#kalendarz" data-p="kalendarz">🎁 Kalendarz</a>
+    <a href="#quiz" data-p="quiz">🧠 Quiz</a>
+    <a href="#osiagniecia" data-p="osiagniecia">🏅 Osiągnięcia</a>
+    <a href="#panel" data-p="panel">⚙ Panel admina</a>
+  </nav>
+  <div id="who">👤 Zalogowany: <b id="whoName"></b> <a href="#sklep" id="whoCart"></a><button id="outBtn">Wyloguj</button></div>
+</header>
+
+<main>
+<!-- BLOG (STRONA GŁÓWNA) -->
+<section class="page" id="home">
+  <div class="card" id="bday"></div>
+  <div class="card"><button id="rndBtn">🎲 Wylosuj ciekawostkę</button><div id="rndOut" style="margin-top:10px" aria-live="polite"></div></div>
+  <h2>Napisz wpis</h2>
+  <div class="card" id="form">
+    <h3 id="formTitle" style="color:var(--purple)">✍ Nowy wpis</h3>
+    <label for="fT">Tytuł wpisu</label><input id="fT" maxlength="120" placeholder="Np. Mój ulubiony mecz LeBrona">
+    <label for="fA">Autor</label><input id="fA" maxlength="60" placeholder="Twoje imię">
+    <label for="fC">Treść wpisu</label><textarea id="fC" placeholder="Tutaj napisz swój wpis..."></textarea>
+    <label>Kolor wpisu</label><div class="colors" id="colors"></div>
+    <label for="fP">Hasło właściciela</label><input id="fP" type="password" autocomplete="off">
+    <div class="err" id="err"></div>
+    <div class="acts"><button id="saveBtn">Opublikuj</button><button class="sec" id="cancelBtn">Wyczyść / Anuluj</button></div>
+  </div>
+  <div class="admin"><h2 style="margin:0">Wpisy na blogu</h2><button id="logoBtn" class="sec">🖼 Zmień logo w tle</button></div>
+  <input type="file" id="logoFile" accept="image/*" style="display:none">
+  <div id="posts"></div>
+</section>
+
+<!-- AKTUALNOŚCI -->
+<section class="page" id="news">
+  <h2>📰 Centrum aktualności</h2>
+  <div class="chips" id="chips"></div>
+  <div id="newsList"></div>
+</section>
+
+<!-- CIEKAWOSTKI -->
+<section class="page" id="ciekawostki">
+  <h2>1. Wstęp</h2>
+  <div class="card"><p>LeBron James to jeden z najbardziej znanych i utalentowanych koszykarzy na świecie. Jest uważany za jednego z najlepszych zawodników w historii koszykówki. Słynie ze swojej siły, szybkości, świetnej techniki oraz umiejętności współpracy z drużyną. Przez wiele lat zachwycał kibiców swoimi występami w lidze NBA.</p></div>
+  <div class="stats">
+    <div class="stat"><b>4</b>tytuły mistrza NBA</div><div class="stat"><b>4</b>MVP sezonu</div>
+    <div class="stat"><b>4</b>MVP finałów</div><div class="stat"><b>3</b>złote medale olimpijskie</div>
+  </div>
+
+  <h2>2. Podstawowe informacje</h2>
+  <div class="card"><table>
+    <tr><td>Imię i nazwisko</td><td>LeBron Raymone James</td></tr>
+    <tr><td>Data urodzenia</td><td>30 grudnia 1984 roku</td></tr>
+    <tr><td>Miejsce urodzenia</td><td>Akron, Ohio, USA</td></tr>
+    <tr><td>Wzrost</td><td>206 cm</td></tr>
+    <tr><td>Dyscyplina</td><td>koszykówka</td></tr>
+    <tr><td>Pozycja</td><td>niski skrzydłowy / silny skrzydłowy</td></tr>
+    <tr><td>Numer na koszulce</td><td>23 i 6</td></tr>
+    <tr><td>Drużyna</td><td>Los Angeles Lakers</td></tr>
+  </table></div>
+
+  <h2>3. Dzieciństwo i początki kariery</h2>
+  <div class="card"><p>LeBron James urodził się w Akron w stanie Ohio. Już od najmłodszych lat interesował się koszykówką i wyróżniał się talentem sportowym. Grał w szkolnej drużynie St. Vincent–St. Mary High School, gdzie szybko stał się bardzo popularny. Jego umiejętności były tak duże, że już jako nastolatek był nazywany przyszłą gwiazdą NBA. W 2003 roku rozpoczął profesjonalną karierę w Cleveland Cavaliers.</p></div>
+
+  <h2>4. Kariera w NBA</h2>
+  <div class="card"><p>LeBron James grał w kilku znanych drużynach NBA:</p><ul>
+    <li><b>Cleveland Cavaliers</b> – rozpoczął tam karierę w 2003 roku. W 2016 roku zdobył z tym zespołem mistrzostwo NBA.</li>
+    <li><b>Miami Heat</b> – grał tam w latach 2010–2014 i zdobył dwa mistrzostwa NBA.</li>
+    <li><b>Los Angeles Lakers</b> – dołączył do drużyny w 2018 roku i zdobył z nią mistrzostwo w 2020 roku.</li></ul>
+    <p style="margin-top:8px">LeBron przez wiele sezonów utrzymywał bardzo wysoki poziom gry i zdobywał ogromną liczbę punktów.</p></div>
+
+  <h2>5. Największe osiągnięcia</h2>
+  <div class="card"><ul>
+    <li>Cztery tytuły mistrza NBA (2012, 2013, 2016, 2020).</li>
+    <li>Cztery nagrody MVP finałów NBA.</li>
+    <li>Cztery nagrody MVP sezonu zasadniczego NBA (2009, 2010, 2012, 2013).</li>
+    <li>Złote medale olimpijskie w 2008, 2012 i 2024 roku.</li>
+    <li>Najwięcej zdobytych punktów w historii sezonów zasadniczych NBA.</li>
+    <li>Mistrzostwo NBA z Cleveland Cavaliers w 2016 roku.</li></ul></div>
+
+  <h2>6. Styl gry</h2>
+  <div class="card"><p>LeBron James jest koszykarzem, który potrafi grać na wielu pozycjach. Wyróżnia się bardzo dobrą techniką, siłą fizyczną i szybkością. Jego największe umiejętności to:</p><ul>
+    <li>celne rzuty do kosza,</li><li>efektowne wsady,</li><li>dokładne podania,</li><li>dobra obrona,</li><li>szybkie podejmowanie decyzji,</li><li>współpraca z innymi zawodnikami.</li></ul>
+    <p style="margin-top:8px">Dzięki tym umiejętnościom jest bardzo trudnym przeciwnikiem dla innych drużyn.</p></div>
+
+  <h2>7. Życie prywatne</h2>
+  <div class="card"><p>LeBron James jest mężem Savannah James i ojcem trójki dzieci. Poza koszykówką zajmuje się również działalnością charytatywną i biznesem. Założył fundację, która pomaga dzieciom i młodzieży, szczególnie w dostępie do edukacji. Stworzył także szkołę <b>I PROMISE School</b> w swoim rodzinnym mieście Akron.</p></div>
+
+  <h2>8. Dlaczego LeBron James jest wyjątkowym sportowcem?</h2>
+  <div class="card"><p>LeBron James jest wyjątkowy, ponieważ przez wiele lat utrzymuje się na najwyższym poziomie sportowym. Jest przykładem ciężkiej pracy, wytrwałości i poświęcenia. Mimo wielu sukcesów nadal rozwija swoje umiejętności i motywuje młodych ludzi do uprawiania sportu.</p></div>
+
+  <h2>9. Rekordy</h2>
+  <div class="record"><div class="n">1</div><div><b>Najlepszy strzelec w historii NBA</b> – 7 lutego 2023 roku wyprzedził Kareema Abdul-Jabbara (38 387 punktów) w sezonach zasadniczych.</div></div>
+  <div class="record"><div class="n">2</div><div><b>Pierwszy zawodnik z 40 000 punktów</b> w sezonach zasadniczych (marzec 2024).</div></div>
+  <div class="record"><div class="n">3</div><div><b>Najwięcej punktów w play-offach</b> w historii NBA.</div></div>
+  <div class="record"><div class="n">4</div><div><b>Najmłodszy zawodnik z 10 000 punktów</b> – dokonał tego jako 23-latek.</div></div>
+  <div class="record"><div class="n">5</div><div><b>Najmłodszy z 30 000 punktów</b> – próg przekroczył w wieku 33 lat.</div></div>
+  <div class="record"><div class="n">6</div><div><b>Mecze Gwiazd</b> – ponad 20 razy wybierany do All-Star Game.</div></div>
+  <div class="record"><div class="n">7</div><div><b>All-NBA Team</b> – najwięcej wyborów do zespołów All-NBA w historii.</div></div>
+  <div class="record"><div class="n">8</div><div><b>Długowieczność</b> – ponad 20 sezonów w NBA na najwyższym poziomie.</div></div>
+  <div class="record"><div class="n">9</div><div><b>Mistrz z trzema klubami</b> – tytuły z Miami Heat, Cleveland Cavaliers i Los Angeles Lakers.</div></div>
+  <div class="record"><div class="n">10</div><div><b>Wszechstronność</b> – jeden z nielicznych graczy z ponad 40 000 punktów i ponad 10 000 asyst.</div></div>
+
+  <h2>10. Ciekawostki</h2>
+  <div class="grid">
+    <div class="fact"><h3>Numer 1 w drafcie</h3><p>W 2003 roku Cavaliers wybrali go z numerem 1. Rok później został Debiutantem Roku.</p></div>
+    <div class="fact"><h3>„King James”</h3><p>Fani nazywają go też „The Chosen One” (Wybraniec) – ten napis ma wytatuowany na plecach.</p></div>
+    <div class="fact"><h3>Ojciec i syn na parkiecie</h3><p>W październiku 2024 roku zagrał w jednym meczu NBA ze swoim synem Bronnym – po raz pierwszy w historii ligi ojciec i syn zagrali razem w jednej drużynie.</p></div>
+    <div class="fact"><h3>Rytuał z magnezją</h3><p>Przed meczami rzuca magnezję w powietrze przy stoliku sędziowskim – to jego znak rozpoznawczy.</p></div>
+    <div class="fact"><h3>Dziesięć finałów NBA</h3><p>Zagrał w finałach NBA 10 razy, w tym osiem razy z rzędu (2011–2018).</p></div>
+    <div class="fact"><h3>Powrót z 1–3</h3><p>W finałach 2016 roku Cavaliers przegrywali z Warriors 1–3, a mimo to wygrali serię 4–3 – wcześniej nikt tego nie dokonał w finałach.</p></div>
+    <div class="fact"><h3>„The Decision”</h3><p>W 2010 roku ogłosił przejście do Miami Heat w telewizyjnym programie „The Decision”.</p></div>
+    <div class="fact"><h3>Space Jam</h3><p>Zagrał główną rolę w filmie „Space Jam: A New Legacy” (2021).</p></div>
+    <div class="fact"><h3>Miliarder</h3><p>W 2022 roku Forbes ogłosił go pierwszym aktywnym zawodnikiem NBA, który został miliarderem.</p></div>
+  </div>
+
+  <h2>11. Oś czasu kariery</h2>
+  <div class="card"><div class="tl">
+    <div><b>1984</b> – Urodził się w Akron (30 grudnia).</div>
+    <div><b>2003</b> – Cavaliers wybierają go z numerem 1 w drafcie.</div>
+    <div><b>2004</b> – Zostaje Debiutantem Roku NBA.</div>
+    <div><b>2008</b> – Pierwszy złoty medal olimpijski.</div>
+    <div><b>2010</b> – Przechodzi do Miami Heat („The Decision”).</div>
+    <div><b>2012</b> – Pierwszy tytuł mistrza NBA i drugie olimpijskie złoto.</div>
+    <div><b>2013</b> – Drugie mistrzostwo z Heat.</div>
+    <div><b>2016</b> – Mistrzostwo z Cavaliers po odrobieniu strat z 1–3.</div>
+    <div><b>2018</b> – Dołącza do Lakers i otwiera I PROMISE School w Akron.</div>
+    <div><b>2020</b> – Mistrzostwo z Lakers.</div>
+    <div><b>2023</b> – Zostaje najlepszym strzelcem w historii NBA (7 lutego).</div>
+    <div><b>2024</b> – 40 000 punktów (marzec), złoto w Paryżu i mecz z synem Bronnym (październik).</div>
+  </div></div>
+
+  <h2>12. Podsumowanie</h2>
+  <div class="card"><p>LeBron James to jeden z najwybitniejszych koszykarzy w historii. Dzięki talentowi, ciężkiej pracy i determinacji osiągnął ogromny sukces. Zdobył wiele nagród, mistrzostw i medali olimpijskich. Jest inspiracją dla młodych sportowców na całym świecie. Jego historia pokazuje, że dzięki wytrwałości i wierze w siebie można spełniać swoje marzenia.</p>
+  <p style="margin-top:8px;font-size:.85rem;color:#7a6a90">Liczby zmieniają się z każdym meczem – aktualne dane znajdziesz na NBA.com lub Basketball-Reference.</p></div>
+</section>
+
+<!-- MAŁO ZNANE -->
+<section class="page" id="malo">
+  <h2>Mało znane ciekawostki</h2>
+  <div class="grid">
+    <div class="fact rare"><h3>Mama miała 16 lat</h3><p>Jego mama, Gloria, urodziła go, mając zaledwie 16 lat. Wychowywała go samotnie, a rodzina często zmieniała mieszkania w Akron.</p></div>
+    <div class="fact rare"><h3>Najpierw futbol</h3><p>W liceum grał także w futbol amerykański jako skrzydłowy (wide receiver) i był jednym z najlepszych w stanie.</p></div>
+    <div class="fact rare"><h3>Okładka jako licealista</h3><p>Jako nastolatek trafił na okładkę „Sports Illustrated” z podpisem „The Chosen One”. Jego mecze licealne pokazywała ogólnokrajowa telewizja.</p></div>
+    <div class="fact rare"><h3>Większa hala dla kibiców</h3><p>Ze względu na ogromne zainteresowanie, niektóre mecze jego liceum przenoszono do większej hali, żeby zmieścić publiczność.</p></div>
+    <div class="fact rare"><h3>Trener z dzieciństwa</h3><p>Koszykówkę zaczął poważnie trenować dzięki trenerowi Frankiemu Walkerowi, u którego mieszkał jako dziecko. Z kolegami z tamtej drużyny przyjaźni się do dziś.</p></div>
+    <div class="fact rare"><h3>Szkoła dla dzieci z Akron</h3><p>I PROMISE School (otwarta w 2018 r.) zapewnia uczniom m.in. zajęcia dodatkowe, wsparcie dla rodzin i stypendia na studia.</p></div>
+    <div class="fact rare"><h3>Dwa numery</h3><p>W Miami grał z numerem 6, w Lakers zaczynał od 23, potem przez kilka sezonów nosił 6, by wrócić do 23.</p></div>
+    <div class="fact rare"><h3>Producent i inwestor</h3><p>Prowadzi firmę producencką SpringHill Company i inwestuje w różne biznesy sportowe i spożywcze.</p></div>
+    <div class="fact rare"><h3>Dbanie o ciało</h3><p>Według doniesień wydaje ogromne kwoty na regenerację, sen, dietę i trenerów, dlatego gra na wysokim poziomie także po 35. roku życia.</p></div>
+  </div>
+</section>
+
+<!-- MINIGRA -->
+<section class="page" id="gra">
+  <h2>🏀 Minigra – rzuty do kosza</h2>
+  <div class="card">
+    <p>Masz <b>10 rzutów</b>. Wybierz rodzaj rzutu: <b>osobisty (1 pkt)</b> lub <b>za 3 punkty (3 pkt)</b>. Wskaźnik na pasku biegnie w lewo i w prawo – kliknij <b>RZUĆ</b> (albo spację lub planszę), gdy będzie w <span style="color:#1a9d4a;font-weight:700">zielonym polu</span>. Rzut za 3 jest trudniejszy, bo pole jest węższe!</p>
+    <div class="hud" style="margin-top:12px">
+      <div><b id="hPts">0</b>punkty</div><div><b id="hShot">0/10</b>rzuty</div><div><b id="hAcc">0%</b>celność</div><div><b id="hStreak">0</b>seria</div>
+    </div>
+    <canvas id="cv" width="640" height="360"></canvas>
+    <div class="modes">
+      <button class="on" id="mFt">Rzut osobisty (1 pkt)</button>
+      <button id="mTp">Rzut za 3 punkty (3 pkt)</button>
+      <button id="shootBtn">🏀 RZUĆ!</button>
+    </div>
+    <div id="msg" aria-live="polite">Wybierz rzut i kliknij RZUĆ!</div>
+    <div id="over">
+      <b id="overTxt"></b>
+      <label for="gName">Twoje imię do tabeli wyników</label><input id="gName" maxlength="20">
+      <div class="acts"><button id="saveScore">Zapisz wynik</button><button class="sec" id="again">Zagraj jeszcze raz</button></div>
+    </div>
+  </div>
+  <h2>🏆 Tabela wyników (TOP 10)</h2>
+  <div class="card" style="overflow-x:auto">
+    <table id="score"><thead><tr><th>#</th><th>Gracz</th><th>Punkty</th><th>Osobiste</th><th>Za 3</th><th>Data</th></tr></thead><tbody></tbody></table>
+    <div class="acts"><button class="del" id="clearScore">Wyczyść tabelę</button></div>
+  </div>
+  <h2>🃏 Memory</h2>
+  <div class="card">
+    <p>Znajdź wszystkie pary. Ruchy: <b id="mvC">0</b> • rekord: <b id="mvB">–</b></p>
+    <div class="mem" id="mem"></div>
+    <div class="acts"><button id="memBtn">Nowa gra</button></div>
+    <p class="qf" id="memMsg" aria-live="polite"></p>
+  </div>
+</section>
+<!-- OSIĄGNIĘCIA -->
+<section class="page" id="osiagniecia">
+  <h2>🏅 Osiągnięcia</h2>
+  <div class="card"><p id="badgeInfo"></p></div>
+  <div class="grid" id="badgeGrid"></div>
+</section>
+
+<!-- SKLEP -->
+<section class="page" id="sklep">
+  <h2>🛍 Sklep fana LeBrona</h2>
+  <div class="card"><p>To sklep szkolny: zamówienia są testowe, więc nic nie płacisz i nic nie wysyłamy.</p></div>
+  <div class="cartbar"><span id="cbTxt" aria-live="polite"></span><button id="cbGo">Zobacz koszyk</button></div>
+  <div class="chips" id="shopChips"></div>
+  <div class="grid" id="shopGrid"></div>
+  <h2 id="cartHead">🧺 Koszyk</h2>
+  <div class="card">
+    <div id="cartList"></div>
+    <p class="qf" id="cartTot"></p>
+    <div class="acts wrap"><button id="orderBtn">Złóż zamówienie</button><button class="del" id="clearCart">Wyczyść koszyk</button></div>
+    <p class="qf" id="cartMsg" aria-live="polite"></p>
+  </div>
+  <h2>📦 Twoje zamówienia</h2>
+  <div class="card" id="orders"></div>
+</section>
+
+<!-- KALENDARZ -->
+<section class="page" id="kalendarz">
+  <h2>🎁 Kalendarz nagród</h2>
+  <div class="card">
+    <p id="calInfo"></p>
+    <div class="hud" style="margin-top:12px"><div><b id="cOpen">0</b>odebrane</div><div><b id="cStreak">0</b>seria dni</div><div><b id="cLeft">0</b>do odebrania</div></div>
+    <div class="cal" id="calGrid"></div>
+  </div>
+  <div class="card" id="calRew" aria-live="polite"></div>
+  <h2>🗄 Twoja kolekcja</h2>
+  <div class="card"><p class="meta" id="shelfInfo"></p><div class="shelf" id="shelf"></div></div>
+</section>
+
+<!-- QUIZ -->
+<section class="page" id="quiz">
+  <h2>🧠 Quiz o LeBronie</h2>
+  <div class="card" id="qBox"></div>
+</section>
+
+<!-- PANEL ADMINA -->
+<section class="page" id="panel">
+  <h2>⚙ Panel admina</h2>
+  <div class="card" id="login">
+    <label for="lP">Hasło właściciela</label><input id="lP" type="password" autocomplete="off">
+    <div class="err" id="lErr"></div>
+    <div class="acts"><button id="lBtn">Zaloguj</button></div>
+  </div>
+  <div id="dash" style="display:none">
+    <div class="stats">
+      <div class="stat"><b id="sPosts">0</b>wpisy na blogu</div><div class="stat"><b id="sNews">0</b>aktualności</div><div class="stat"><b id="sScores">0</b>wyniki w minigrze</div>
+    </div>
+    <h2>Aktualności</h2>
+    <div class="card">
+      <h3>Dodaj lub edytuj aktualność</h3>
+      <label for="nT">Tytuł</label><input id="nT" maxlength="120">
+      <div class="row">
+        <div><label for="nCat">Kategoria</label><select id="nCat"></select></div>
+        <div><label for="nD">Data</label><input id="nD" type="date"></div>
+      </div>
+      <label for="nTx">Treść</label><textarea id="nTx" style="min-height:100px"></textarea>
+      <label for="nL">Link do źródła (opcjonalnie)</label><input id="nL" placeholder="https://...">
+      <label class="chk"><input type="checkbox" id="nPin"> Przypnij na górze</label>
+      <div class="err" id="nErr"></div>
+      <div class="acts"><button id="nSave">Dodaj aktualność</button><button class="sec" id="nCancel">Anuluj</button></div>
+    </div>
+    <div class="card"><h3>Wszystkie aktualności</h3><div id="aNews"></div></div>
+    <h2>Wpisy na blogu</h2>
+    <div class="card"><div id="aPosts"></div></div>
+    <h2>Ustawienia strony</h2>
+    <div class="card">
+      <div class="acts wrap">
+        <button class="sec" id="aLogo">🖼 Zmień logo w tle</button><button class="sec" id="aLogoReset">Przywróć domyślne logo</button>
+        <button class="del" id="aScores">Wyczyść wyniki minigry</button>
+      </div>
+      <div class="acts wrap">
+        <button id="aExp">⬇ Pobierz kopię zapasową</button><button id="aImp">⬆ Wczytaj kopię zapasową</button>
+        <button class="sec" id="aOut">Wyloguj</button>
+      </div>
+      <input type="file" id="aFile" accept="application/json,.json" style="display:none">
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>© Blog o LeBronie Jamesie – projekt szkolny 💜💛</footer>
+
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gT"><div class="box">
+  <h2 id="gT">Zaloguj się</h2>
+  <p>Aby wejść na blog, wpisz dowolny login i hasło.</p>
+  <label for="gU">Login</label><input id="gU" maxlength="30" autocomplete="username" autofocus>
+  <label for="gP">Hasło</label><input id="gP" type="password" autocomplete="current-password">
+  <div class="err" id="gErr"></div>
+  <div class="acts"><button id="gBtn">Zaloguj</button></div>
+</div></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dMsg"><div class="box">
+  <p id="dMsg"></p><input id="dP" type="password" autocomplete="off" placeholder="Hasło właściciela" aria-label="Hasło właściciela">
+  <div class="err" id="dErr"></div>
+  <div class="acts"><button id="dOk">Potwierdź</button><button class="sec" id="dNo">Anuluj</button></div>
+</div></div>
+<script>
+const PASS='Lebron', KEY='lebronPosts', LKEY='lebronLogo';
+const $=id=>document.getElementById(id);
+const defLogo="url(\"data:image/svg+xml;utf8,"+encodeURIComponent(
+ '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><circle cx="200" cy="200" r="190" fill="#552583" stroke="#fdb927" stroke-width="14"/><path d="M20 230 Q200 130 380 230" fill="none" stroke="#fdb927" stroke-width="10"/><text x="200" y="195" font-family="Georgia,serif" font-style="italic" font-weight="bold" font-size="92" text-anchor="middle" fill="#fdb927">Lakers</text><text x="200" y="290" font-family="Arial" font-weight="bold" font-size="38" text-anchor="middle" fill="#fff" letter-spacing="8">LOS ANGELES</text></svg>')+"\")";
+let editId=null,color=0;
+const COLORS=[{n:'Fiolet',bg:'#552583',fg:'#fff'},{n:'Złoty',bg:'#fdb927',fg:'#1b1030'},{n:'Biały',bg:'#ffffff',fg:'#231a33'},{n:'Czarny',bg:'#1b1030',fg:'#fff'},{n:'Czerwony',bg:'#c8102e',fg:'#fff'},{n:'Niebieski',bg:'#1d428a',fg:'#fff'}];
+function load(){try{const p=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(p))return p}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(posts))}catch(e){}}
+let posts=load()||[{id:1,title:'Witaj na blogu o LeBronie Jamesie!',author:'Admin',color:0,date:new Date().toLocaleDateString('pl-PL'),content:'LeBron James to jeden z najlepszych koszykarzy w historii. Na tym blogu znajdziesz moje wpisy o jego karierze, meczach i osiągnięciach.\n\nWszystkie informacje o nim znajdziesz w zakładce „Ciekawostki”, a mniej znane fakty w „Mało znane ciekawostki”.'}];
+function setLogo(){let l=null;try{l=localStorage.getItem(LKEY)}catch(e){}
+ document.documentElement.style.setProperty('--logo',l?'url("'+l+'")':defLogo)}
+let dCb=null,dNeed=false;
+function openD(msg,cb,need,canc){$('dMsg').textContent=msg;$('dP').style.display=need?'':'none';$('dP').value='';$('dErr').textContent='';
+ $('dNo').style.display=canc?'':'none';dCb=cb;dNeed=need;$('dlg').classList.add('open');(need?$('dP'):$('dOk')).focus()}
+function ask(cb,msg,conf){if(isAdmin&&!conf)return cb();openD(msg||'Podaj hasło właściciela, aby kontynuować.',cb,!isAdmin,true)}
+function note(m){openD(m,null,false,false)}
+const dClose=()=>{$('dlg').classList.remove('open');dCb=null};
+$('dNo').onclick=dClose;
+$('dOk').onclick=()=>{if(dNeed&&$('dP').value!==PASS){$('dErr').textContent='Błędne hasło!';return}const f=dCb;dClose();if(f)f()};
+$('dP').onkeydown=e=>{if(e.key==='Enter')$('dOk').click()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dClose()});
+function swatches(){const c=$('colors');c.innerHTML='';
+ COLORS.forEach((k,i)=>{const b=document.createElement('button');b.type='button';b.title=k.n;b.className='sw'+(i===color?' sel':'');b.style.background=k.bg;b.onclick=()=>{color=i;swatches()};c.append(b)})}
+function render(){
+ const box=$('posts');box.innerHTML='';
+ if(!posts.length){box.innerHTML='<div class="card">Brak wpisów. Napisz pierwszy!</div>'}
+ posts.forEach(p=>{
+  const k=COLORS[p.color||0]||COLORS[0];
+  const d=document.createElement('article');d.className='post';d.style.background=k.bg;d.style.color=k.fg;
+  const h=document.createElement('h3');h.textContent=p.title;
+  const m=document.createElement('div');m.className='meta';m.textContent='✍ '+p.author+'  •  '+p.date+(p.edited?' (edytowano)':'');
+  const t=document.createElement('div');t.className='txt';t.textContent=p.content;
+  const a=document.createElement('div');a.className='acts';
+  const e=document.createElement('button');e.textContent='✏ Edytuj';e.onclick=()=>ask(()=>openForm(p));
+  const c=document.createElement('button');c.className='sec';c.textContent='🎨 Zmień kolor';
+  c.onclick=()=>ask(()=>{p.color=((p.color||0)+1)%COLORS.length;save();render()});
+  const x=document.createElement('button');x.className='del';x.textContent='🗑 Usuń';
+  x.onclick=()=>ask(()=>{posts=posts.filter(q=>q.id!==p.id);save();render()},'Usunąć ten wpis?',1);
+  const lk=document.createElement('button');lk.className='lk';lk.textContent=(liked.has(p.id)?'❤ ':'🤍 ')+(p.likes||0);
+  lk.onclick=()=>{if(liked.has(p.id)){liked.delete(p.id);p.likes=Math.max(0,(p.likes||0)-1)}else{liked.add(p.id);p.likes=(p.likes||0)+1}save();render()};
+  a.append(lk,e,c,x);d.append(h,m,t,a);box.append(d)});
+}
+function openForm(p){
+ editId=p?p.id:null;color=p?(p.color||0):0;
+ $('formTitle').textContent=p?'✏ Edytuj wpis':'✍ Nowy wpis';
+ $('saveBtn').textContent=p?'Zapisz zmiany':'Opublikuj';
+ $('fT').value=p?p.title:'';$('fA').value=p?p.author:$('whoName').textContent;$('fC').value=p?p.content:'';$('fP').value='';$('err').textContent='';
+ swatches();if(p)$('form').scrollIntoView({behavior:'smooth'})}
+$('cancelBtn').onclick=()=>openForm(null);
+$('saveBtn').onclick=()=>{
+ const t=$('fT').value.trim(),a=$('fA').value.trim(),c=$('fC').value.trim();
+ if(!t||!a||!c){$('err').textContent='Wypełnij tytuł, autora i treść wpisu.';return}
+ if(!isAdmin&&$('fP').value!==PASS){$('err').textContent='Błędne hasło właściciela.';return}
+ if(editId){const p=posts.find(q=>q.id===editId);Object.assign(p,{title:t,author:a,content:c,color:color,edited:true})}
+ else posts.unshift({id:Date.now(),title:t,author:a,content:c,color:color,date:new Date().toLocaleDateString('pl-PL')});
+ save();openForm(null);render()};
+$('logoBtn').onclick=()=>ask(()=>$('logoFile').click());
+$('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>{try{localStorage.setItem(LKEY,r.result)}catch(x){note('Plik jest za duży.');return}setLogo()};r.readAsDataURL(f)};
+
+
+/* ===== MINIGRA ===== */
+const SKEY='lebronScores',MAXS=10,HX=540,HY=150,FLOOR=318;
+const MODES={ft:{x:330,pts:1,w:.30,sp:.011},tp:{x:110,pts:3,w:.13,sp:.016}};
+const cv=$('cv'),cx=cv.getContext('2d');
+let G;
+function newGame(){G={mode:G?G.mode:'ft',shots:0,pts:0,made:{ft:0,tp:0},tried:{ft:0,tp:0},streak:0,state:'idle',m:0,dir:1,ball:null};
+ $('over').classList.remove('open');$('gName').value='';hud();say('Nowa gra! Wybierz rzut i kliknij RZUĆ!')}
+function say(t){$('msg').textContent=t}
+function hud(){const tr=G.tried.ft+G.tried.tp,md=G.made.ft+G.made.tp;
+ $('hPts').textContent=G.pts;$('hShot').textContent=G.shots+'/'+MAXS;
+ $('hAcc').textContent=tr?Math.round(md/tr*100)+'%':'0%';$('hStreak').textContent=G.streak;
+ $('mFt').classList.toggle('on',G.mode==='ft');$('mTp').classList.toggle('on',G.mode==='tp')}
+function setMode(m){if(G.state!=='idle')return;G.mode=m;hud()}
+function handPos(){return {x:MODES[G.mode].x+22,y:FLOOR-112}}
+function shoot(){
+ if(G.state!=='idle')return;
+ const M=MODES[G.mode],d=Math.abs(G.m-.5),make=d<=M.w/2,perfect=d<=.03,h=handPos(),T=70,g=.25;
+ let xt=HX,yt=HY;
+ if(!make){const o=35+Math.random()*30;xt=G.m<.5?HX-o:HX+o;yt=HY}
+ G.ball={x0:h.x,y0:h.y,x:h.x,y:h.y,t:0,T,g,make,perfect,mode:G.mode,post:false,k:0,
+  vx:(xt-h.x)/T,vy:(yt-h.y-.5*g*T*T)/T,short:G.m<.5};
+ G.tried[G.mode]++;G.state='flying';say('Piłka w powietrzu... 🏀')}
+function finish(){
+ const b=G.ball,M=MODES[b.mode];G.shots++;
+ if(b.make){G.made[b.mode]++;G.pts+=M.pts;G.streak++;
+  let t='🎯 Trafiony! +'+M.pts+(M.pts===1?' punkt':' punkty')+'!';
+  if(b.perfect)t='✨ Idealny rzut! +'+M.pts+(M.pts===1?' punkt':' punkty')+'!';
+  if(G.streak>=3)t+=' 🔥 Seria '+G.streak+' trafień!';
+  say(t+' Razem: '+G.pts+' pkt.')}
+ else{G.streak=0;say('❌ Pudło ('+(b.short?'za krótko':'za mocno')+'). Brak punktów. Razem: '+G.pts+' pkt.')}
+ hud();
+ if(G.shots>=MAXS){G.state='over';endGame()}
+ else setTimeout(()=>{G.state='idle';G.ball=null},850)}
+function endGame(){
+ const tr=G.tried.ft+G.tried.tp,acc=tr?Math.round((G.made.ft+G.made.tp)/tr*100):0;
+ const tier=G.pts>=24?'🏆 Legendarny występ – godny króla!':G.pts>=15?'🔥 Świetnie!':G.pts>=8?'👍 Całkiem nieźle!':'💪 Trenuj dalej, LeBron też zaczynał!';
+ $('overTxt').textContent='Koniec gry! Zdobyłeś '+G.pts+' pkt (celność '+acc+'%). '+tier;
+ say('Koniec gry! Twój wynik: '+G.pts+' punktów z maksymalnych 30.');
+ $('over').classList.add('open')}
+function scores(){try{const a=JSON.parse(localStorage.getItem(SKEY));if(Array.isArray(a))return a}catch(e){}return[]}
+function renderScores(){const tb=document.querySelector('#score tbody');tb.innerHTML='';const a=scores();
+ if(!a.length){const r=tb.insertRow(),c=r.insertCell();c.colSpan=6;c.textContent='Brak wyników – zagraj pierwszy!';return}
+ a.forEach((x,i)=>{const r=tb.insertRow();
+  [(i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1),x.name,x.pts,x.ft,x.tp,x.date].forEach(v=>{r.insertCell().textContent=v})})}
+$('saveScore').onclick=()=>{
+ if(G.state!=='over'||G.saved)return;
+ const name=$('gName').value.trim()||'Anonim';let a=scores();
+ const best=!a.length||G.pts>a[0].pts;
+ a.push({name,pts:G.pts,ft:G.made.ft+'/'+G.tried.ft,tp:G.made.tp+'/'+G.tried.tp,date:new Date().toLocaleDateString('pl-PL')});
+ a.sort((x,y)=>y.pts-x.pts);a=a.slice(0,10);
+ try{localStorage.setItem(SKEY,JSON.stringify(a))}catch(e){}
+ G.saved=true;renderScores();
+ say(best&&G.pts>0?'🏅 Nowy rekord tabeli: '+G.pts+' pkt! Brawo, '+name+'!':'Wynik zapisany: '+name+' – '+G.pts+' pkt.')};
+$('again').onclick=newGame;
+$('clearScore').onclick=()=>ask(()=>{try{localStorage.removeItem(SKEY)}catch(e){}renderScores()},'Wyczyścić tabelę wyników?',1);
+$('mFt').onclick=()=>setMode('ft');$('mTp').onclick=()=>setMode('tp');
+$('shootBtn').onclick=shoot;cv.onclick=shoot;
+document.addEventListener('keydown',e=>{
+ if(e.code==='Space'&&$('gra').classList.contains('active')&&!/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault();shoot()}});
+
+function update(){
+ if(G.state==='idle'){const M=MODES[G.mode];G.m+=G.dir*M.sp;if(G.m>=1){G.m=1;G.dir=-1}if(G.m<=0){G.m=0;G.dir=1}}
+ else if(G.state==='flying'){const b=G.ball;
+  if(b.t<b.T){b.t++;b.x=b.x0+b.vx*b.t;b.y=b.y0+b.vy*b.t+.5*b.g*b.t*b.t}
+  else{if(!b.post){b.post=true;b.vxn=b.make?0:-b.vx*.5;b.vyn=b.make?b.vy+b.g*b.T:-4}
+   b.k++;b.vyn+=b.g;b.y+=b.vyn;b.x+=b.vxn;if(b.make)b.x+=(HX-b.x)*.25;
+   if(b.y>FLOOR+4||b.k>90){if(!b.done){b.done=true;finish()}}}}}
+function ballAt(x,y){cx.fillStyle='#e8751a';cx.beginPath();cx.arc(x,y,11,0,7);cx.fill();
+ cx.strokeStyle='#5a2a08';cx.lineWidth=1.5;cx.stroke();
+ cx.beginPath();cx.moveTo(x-11,y);cx.lineTo(x+11,y);cx.moveTo(x,y-11);cx.lineTo(x,y+11);cx.stroke()}
+function draw(){
+ const W=640;cx.clearRect(0,0,W,360);
+ const gr=cx.createLinearGradient(0,0,0,360);gr.addColorStop(0,'#2a1650');gr.addColorStop(1,'#552583');cx.fillStyle=gr;cx.fillRect(0,0,W,360);
+ cx.fillStyle='#c98a3c';cx.fillRect(0,FLOOR,W,360-FLOOR);
+ cx.strokeStyle='#fdb927';cx.lineWidth=3;cx.setLineDash([8,6]);
+ [[MODES.ft.x+22,'RZUT OSOBISTY'],[MODES.tp.x+22,'LINIA 3 PKT']].forEach(([x,l])=>{cx.beginPath();cx.moveTo(x,FLOOR-4);cx.lineTo(x,FLOOR+22);cx.stroke()});
+ cx.setLineDash([]);cx.fillStyle='#fff';cx.font='bold 12px Arial';cx.textAlign='center';
+ cx.fillText('LINIA 3 PKT',MODES.tp.x+22,FLOOR+38);cx.fillText('RZUT OSOBISTY',MODES.ft.x+22,FLOOR+38);
+ // kosz
+ cx.fillStyle='#fff';cx.fillRect(HX+28,HY-75,8,100);cx.strokeStyle='#fdb927';cx.lineWidth=2;cx.strokeRect(HX+28,HY-75,8,100);
+ cx.fillStyle='#8a8f99';cx.fillRect(HX+36,HY+20,6,FLOOR-HY-20);
+ const b=G.ball;
+ const drawNet=()=>{cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=1.5;for(let i=-20;i<=20;i+=10){cx.beginPath();cx.moveTo(HX+i,HY);cx.lineTo(HX+i*.6,HY+34);cx.stroke()}
+  cx.beginPath();cx.moveTo(HX-12,HY+17);cx.lineTo(HX+12,HY+17);cx.stroke()};
+ const inFront=b&&b.make&&b.t>=b.T;
+ if(b&&!inFront)ballAt(b.x,b.y);
+ drawNet();
+ if(inFront)ballAt(b.x,b.y);
+ cx.strokeStyle='#e8431a';cx.lineWidth=5;cx.beginPath();cx.moveTo(HX-24,HY);cx.lineTo(HX+24,HY);cx.stroke();
+ // zawodnik
+ const M=MODES[G.mode],px=M.x;
+ cx.fillStyle='#fdb927';cx.beginPath();cx.arc(px,FLOOR-96,13,0,7);cx.fill();
+ cx.fillStyle='#552583';cx.fillRect(px-14,FLOOR-80,28,46);
+ cx.fillStyle='#fdb927';cx.font='bold 14px Arial';cx.fillText('23',px,FLOOR-52);
+ cx.fillStyle='#552583';cx.fillRect(px-13,FLOOR-34,10,34);cx.fillRect(px+3,FLOOR-34,10,34);
+ cx.strokeStyle='#fdb927';cx.lineWidth=7;cx.beginPath();cx.moveTo(px+10,FLOOR-70);cx.lineTo(px+22,FLOOR-104);cx.stroke();
+ if(G.state==='idle'){const h=handPos();ballAt(h.x,h.y-4)}
+ // miernik
+ const mx=120,mw=400,my=336;
+ cx.fillStyle='#222';cx.fillRect(mx,my,mw,14);
+ const zw=M.w*mw;cx.fillStyle='#1a9d4a';cx.fillRect(mx+mw/2-zw/2,my,zw,14);
+ cx.fillStyle='#fff';cx.fillRect(mx+G.m*mw-3,my-4,6,22);
+ cx.textAlign='left';cx.fillStyle='#fdb927';cx.font='bold 14px Arial';
+ cx.fillText(G.mode==='ft'?'Rzut osobisty: 1 pkt':'Rzut za 3: 3 pkt',12,24);
+ cx.textAlign='right';cx.fillText('Punkty: '+G.pts,W-12,24)}
+function loop(){if($('gra').classList.contains('active')){update();draw()}requestAnimationFrame(loop)}
+function startGame(){newGame();renderScores();loop()}
+
+/* ===== AKTUALNOŚCI + PANEL ADMINA ===== */
+const NKEY='lebronNews',CATS=['Mecze','Rekordy','Transfery','Poza parkietem'];
+const NSEED=[
+ {id:1,title:'Pierwszy w historii z 40 000 punktów',cat:'Rekordy',date:'2024-03-02',pin:true,link:'',text:'LeBron James jako pierwszy zawodnik w historii NBA przekroczył 40 000 punktów w sezonach zasadniczych.'},
+ {id:2,title:'Ojciec i syn razem na parkiecie',cat:'Mecze',date:'2024-10-22',pin:false,link:'',text:'Razem z synem Bronnym wystąpił w jednym meczu Lakers – to pierwszy taki przypadek w historii ligi.'},
+ {id:3,title:'Trzecie olimpijskie złoto',cat:'Mecze',date:'2024-08-10',pin:false,link:'',text:'Reprezentacja USA z LeBronem w składzie wygrała turniej olimpijski w Paryżu.'}];
+let news=(()=>{try{const a=JSON.parse(localStorage.getItem(NKEY));if(Array.isArray(a))return a}catch(e){}return null})()||NSEED;
+let nEdit=null,nFilter='Wszystkie',isAdmin=false;
+const saveNews=()=>{try{localStorage.setItem(NKEY,JSON.stringify(news))}catch(e){}};
+const fmt=d=>{const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'})};
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const sorted=()=>[...news].sort((a,b)=>((b.pin?1:0)-(a.pin?1:0))||(b.date||'').localeCompare(a.date||''));
+const refresh=()=>{renderNews();renderAdmin()};
+const _render=render;render=()=>{_render();renderAdmin()};
+
+function renderNews(){
+ const ch=$('chips');ch.innerHTML='';
+ ['Wszystkie',...CATS].forEach(c=>{const b=mk('button',c===nFilter?'on':'',c);b.onclick=()=>{nFilter=c;renderNews()};ch.append(b)});
+ const box=$('newsList');box.innerHTML='';
+ const l=sorted().filter(n=>nFilter==='Wszystkie'||n.cat===nFilter);
+ if(!l.length){box.append(mk('div','card','Brak aktualności w tej kategorii.'));return}
+ l.forEach(n=>{const d=mk('article','news'+(n.pin?' pin':''));
+  const m=mk('div','meta');m.append(mk('span','badge',n.cat),document.createTextNode((n.pin?'📌 ':'')+fmt(n.date)));
+  d.append(m,mk('h3','',n.title),mk('div','txt',n.text));
+  if(/^https?:\/\//i.test(n.link||'')){const a=mk('a','','Czytaj więcej');a.href=n.link;a.target='_blank';a.rel='noopener noreferrer';const q=mk('p');q.style.marginTop='8px';q.append(a);d.append(q)}
+  box.append(d)})}
+
+function row(t,s,btns){const r=mk('div','item'),i=mk('span','',t);i.append(mk('small','',s));
+ const a=mk('div','acts');btns.forEach(([x,c,f])=>{const b=mk('button',c,x);b.onclick=f;a.append(b)});r.append(i,a);return r}
+function renderAdmin(){
+ $('login').style.display=isAdmin?'none':'';$('dash').style.display=isAdmin?'':'none';
+ if(!isAdmin)return;
+ let sc=0;try{sc=(JSON.parse(localStorage.getItem(SKEY))||[]).length}catch(e){}
+ $('sPosts').textContent=posts.length;$('sNews').textContent=news.length;$('sScores').textContent=sc;
+ const an=$('aNews');an.innerHTML='';
+ if(!news.length)an.textContent='Brak aktualności. Dodaj pierwszą w formularzu powyżej.';
+ sorted().forEach(n=>an.append(row((n.pin?'📌 ':'')+n.title,n.cat+' • '+fmt(n.date),[
+  ['✏ Edytuj','',()=>editNews(n)],
+  [n.pin?'Odepnij':'📌 Przypnij','sec',()=>{n.pin=!n.pin;saveNews();refresh()}],
+  ['🗑 Usuń','del',()=>ask(()=>{news=news.filter(q=>q.id!==n.id);saveNews();refresh()},'Usunąć tę aktualność?',1)]])));
+ const ap=$('aPosts');ap.innerHTML='';
+ if(!posts.length)ap.textContent='Brak wpisów na blogu.';
+ posts.forEach(p=>ap.append(row(p.title,p.author+' • '+p.date,[
+  ['✏ Edytuj','',()=>{openForm(p);$('fP').value=PASS;location.hash='#home'}],
+  ['🗑 Usuń','del',()=>ask(()=>{posts=posts.filter(q=>q.id!==p.id);save();render()},'Usunąć ten wpis?',1)]])))}
+
+function editNews(n){nEdit=n?n.id:null;
+ const nc=$('nCat');if(!nc.options.length)CATS.forEach(c=>nc.add(new Option(c,c)));
+ $('nT').value=n?n.title:'';$('nTx').value=n?n.text:'';$('nL').value=n?n.link||'':'';
+ $('nD').value=n?n.date:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ nc.value=n&&CATS.includes(n.cat)?n.cat:CATS[0];$('nPin').checked=!!(n&&n.pin);
+ $('nErr').textContent='';$('nSave').textContent=n?'Zapisz zmiany':'Dodaj aktualność';
+ if(n)$('nT').scrollIntoView({behavior:'smooth',block:'center'})}
+$('nSave').onclick=()=>{
+ const t=$('nT').value.trim(),x=$('nTx').value.trim(),d=$('nD').value,l=$('nL').value.trim();
+ if(!t||!x||!d){$('nErr').textContent='Wypełnij tytuł, datę i treść.';return}
+ if(l&&!/^https?:\/\//i.test(l)){$('nErr').textContent='Link musi zaczynać się od http:// lub https://.';return}
+ const o={title:t,text:x,date:d,link:l,cat:$('nCat').value,pin:$('nPin').checked};
+ if(nEdit)Object.assign(news.find(q=>q.id===nEdit),o);else news.push({id:Date.now(),...o});
+ saveNews();editNews(null);refresh()};
+$('nCancel').onclick=()=>editNews(null);
+
+$('lBtn').onclick=()=>{if($('lP').value===PASS){isAdmin=true;$('lP').value='';$('lErr').textContent='';renderAdmin()}else $('lErr').textContent='Błędne hasło właściciela.'};
+$('lP').onkeydown=e=>{if(e.key==='Enter')$('lBtn').click()};
+$('aOut').onclick=()=>logout();
+$('aLogo').onclick=()=>$('logoFile').click();
+$('aLogoReset').onclick=()=>{try{localStorage.removeItem(LKEY)}catch(e){}setLogo()};
+$('aScores').onclick=()=>ask(()=>{try{localStorage.removeItem(SKEY)}catch(e){}renderScores();renderAdmin()},'Wyczyścić tabelę wyników minigry?',1);
+$('aExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({posts,news},null,1)],{type:'application/json'}));a.download='lebron-blog-kopia.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('aImp').onclick=()=>$('aFile').click();
+$('aFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);
+  const ok=Array.isArray(d.posts)&&Array.isArray(d.news)&&d.posts.every(p=>p&&typeof p.title==='string'&&typeof p.content==='string')&&d.news.every(n=>n&&typeof n.title==='string'&&typeof n.text==='string'&&typeof n.date==='string');
+  if(!ok)throw 0;
+  ask(()=>{posts=d.posts;news=d.news;save();saveNews();render();refresh()},'Zastąpić obecne wpisy i aktualności danymi z pliku?',1)}catch(x){note('To nie jest poprawny plik kopii zapasowej.')}};r.readAsText(f)};
+
+/* ===== QUIZ, URODZINY, POLUBIENIA ===== */
+const liked=new Set();
+const QZ=[
+ {q:'W którym roku LeBron rozpoczął karierę w NBA?',o:['2001','2003','2005','2008'],a:1},
+ {q:'Z którym klubem wygrał mistrzostwo NBA w 2016 roku?',o:['Miami Heat','Los Angeles Lakers','Cleveland Cavaliers','Boston Celtics'],a:2},
+ {q:'W jakim mieście się urodził?',o:['Akron','Los Angeles','Chicago','Miami'],a:0},
+ {q:'Jak nazywa się szkoła, którą założył w rodzinnym mieście?',o:['King James Academy','I PROMISE School','Lakers School','Chosen One School'],a:1},
+ {q:'Z którym numerem wybrano go w drafcie 2003 roku?',o:['1','3','7','23'],a:0},
+ {q:'Ile razy zagrał w finałach NBA?',o:['4','6','8','10'],a:3}];
+let qi=0,qs=0,qLock=false;
+const qBest=()=>{try{return +localStorage.getItem('lebronQuiz')||0}catch(e){return 0}};
+function quiz(){
+ const box=$('qBox');box.innerHTML='';
+ if(qi>=QZ.length){
+  const best=Math.max(qBest(),qs);try{localStorage.setItem('lebronQuiz',best)}catch(e){}
+  const b=mk('button','','Zagraj ponownie');b.onclick=()=>{qi=0;qs=0;quiz()};
+  box.append(mk('h3','','Wynik: '+qs+' / '+QZ.length),
+   mk('p','',qs===QZ.length?'🏆 Bezbłędnie – prawdziwy fan!':qs>=4?'🔥 Świetnie!':'💪 Zajrzyj do Ciekawostek i spróbuj jeszcze raz.'),
+   mk('p','meta','Twój rekord: '+best+' / '+QZ.length),b);return}
+ const Q=QZ[qi];qLock=false;
+ const o=mk('div','qopts');
+ box.append(mk('div','meta','Pytanie '+(qi+1)+' z '+QZ.length+' • punkty: '+qs),mk('h3','',Q.q),o);
+ Q.o.forEach((t,i)=>{const b=mk('button','qo',t);b.onclick=()=>{if(qLock)return;qLock=true;
+  if(i===Q.a)qs++;
+  [...o.children].forEach((c,j)=>c.classList.add(j===Q.a?'ok':j===i?'bad':'dim'));
+  const n=mk('button','sec',qi+1<QZ.length?'Dalej':'Zobacz wynik');n.onclick=()=>{qi++;quiz()};
+  box.append(mk('p','qf',i===Q.a?'✅ Dobrze!':'❌ Poprawna odpowiedź: '+Q.o[Q.a]),n);n.focus()};o.append(b)})}
+function bday(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+ let b=new Date(t.getFullYear(),11,30);if(b<t)b=new Date(t.getFullYear()+1,11,30);
+ const d=Math.round((b-t)/864e5),age=b.getFullYear()-1984;
+ $('bday').textContent=d?'🎂 Do '+age+'. urodzin LeBrona (30 grudnia) zostało: '+d+' '+(d===1?'dzień':'dni'):'🎂 Dziś LeBron obchodzi '+age+'. urodziny! 🎉'}
+
+/* ===== KALENDARZ NAGRÓD ===== */
+const CAL=[
+['🏀','Numer 1 w drafcie','W 2003 roku Cavaliers wybrali go z numerem 1. Rok później został Debiutantem Roku.'],
+['💪','Wyzwanie: pompki','Zrób dziś 20 pompek (możesz podzielić je na serie). Siła fizyczna to jeden z atutów LeBrona.'],
+['👑','Wybraniec','Jako licealista trafił na okładkę „Sports Illustrated” z podpisem „The Chosen One”.'],
+['🎯','Wyzwanie: rzuty osobiste','Oddaj dziś 10 rzutów osobistych i policz trafienia. Potem zagraj w minigrę i porównaj wyniki!'],
+['🏫','I PROMISE School','Szkoła w Akron (otwarta w 2018 r.) zapewnia uczniom zajęcia dodatkowe i wsparcie dla rodzin.'],
+['🥇','Trzy olimpijskie złota','Złote medale zdobył w latach 2008, 2012 i 2024.'],
+['😴','Regeneracja','Sen to podstawa formy. Połóż się dziś o stałej porze – tak jak sportowcy dbają o regenerację.'],
+['🔢','Dwa numery','Nosił numer 23 i numer 6. Który wolisz?'],
+['🔥','Powrót z 1–3','W finałach 2016 roku Cavaliers wygrali z Warriors 4–3, mimo że przegrywali 1–3.'],
+['🎬','Space Jam','Zagrał główną rolę w filmie „Space Jam: A New Legacy” (2021).'],
+['📈','40 000 punktów','W marcu 2024 roku jako pierwszy zawodnik w historii przekroczył 40 000 punktów w sezonach zasadniczych.'],
+['🤝','Wyzwanie: dobre podanie','LeBron słynie z asyst. Pomóż dziś komuś w czymś, o co nie prosił.'],
+['🏆','Dziesięć finałów','Zagrał w finałach NBA 10 razy, w tym osiem razy z rzędu (2011–2018).'],
+['🧴','Rytuał z magnezją','Przed meczami rzuca magnezję w powietrze przy stoliku sędziowskim.'],
+['👨‍👦','Ojciec i syn','W październiku 2024 roku zagrał w jednym meczu NBA z synem Bronnym – pierwszy taki przypadek w historii ligi.'],
+['🍎','Wyzwanie: zdrowa przekąska','Zjedz dziś owoc lub warzywo zamiast słodyczy.'],
+['💰','Miliarder','W 2022 roku Forbes ogłosił go pierwszym aktywnym zawodnikiem NBA, który został miliarderem.'],
+['📺','„The Decision”','W 2010 roku ogłosił przejście do Miami Heat w telewizyjnym programie „The Decision”.'],
+['🏈','Futbol w liceum','W liceum grał też w futbol amerykański jako skrzydłowy (wide receiver).'],
+['⏱️','Wyzwanie: deska','Wytrzymaj 30 sekund w pozycji deski. Jeśli się uda, spróbuj 45.'],
+['⭐','Mecze Gwiazd','Ponad 20 razy był wybierany do All-Star Game.'],
+['🏠','Akron','To jego rodzinne miasto w stanie Ohio – tam się urodził i otworzył swoją szkołę.'],
+['🧠','Wyzwanie: opowiedz fakty','Wybierz 3 fakty z zakładki Ciekawostki i opowiedz je komuś bliskiemu.'],
+['🌟','Debiutant Roku','W sezonie 2003/04, rok po drafcie, został Debiutantem Roku NBA.'],
+['📚','Edukacja','Jego fundacja pomaga dzieciom i młodzieży, szczególnie w dostępie do edukacji.'],
+['🕰️','Długowieczność','Gra na najwyższym poziomie ponad 20 sezonów.'],
+['🏀','Wyzwanie: trening rzutu','Wykonaj 3 serie po 10 rzutów (do kosza lub do kosza na śmieci z kartką) i zapisz wynik.'],
+['🛡️','All-NBA','Ma najwięcej wyborów do zespołów All-NBA w historii.'],
+['⚡','Najmłodszy z 10 000','Próg 10 000 punktów przekroczył jako 23-latek.'],
+['🥇','Najlepszy strzelec NBA','7 lutego 2023 roku wyprzedził Kareema Abdul-Jabbara na liście strzelców sezonów zasadniczych.'],
+['📖','Powtórka','Zajrzyj do zakładki Ciekawostki i sprawdź, ile z tych faktów pamiętasz. Potem rozwiąż quiz!']];
+const PAL={p:['#552583','#fdb927'],g:['#fdb927','#552583'],w:['#ffffff','#552583'],v:['#6f263d','#ffb81c'],r:['#98002e','#f9a01b'],u:['#1d428a','#ffffff'],k:['#1b1030','#fdb927']};
+const TL={j:'Koszulka',f:'Figurka',e:'Pamiątka'};
+const ITEMS=['j|Koszulka Cavaliers nr 23|23|v','f|Figurka Siłacza|23|p','e|Okładka „The Chosen One”|📰','e|Piłka do rzutów osobistych|🏀','e|Plecak I PROMISE|🎒',
+'e|Złoty medal olimpijski|🥇','e|Poduszka mistrza snu|🛏️','j|Koszulka Lakers nr 6|6|p','e|Puchar mistrza 2016|🏆','f|Figurka gwiazdy filmowej|6|u',
+'e|Pamiątka 40 000 punktów|📈','e|Rękawica asystenta|🧤','j|Koszulka Heat nr 6|6|r','e|Magnezja na szczęście|🧴','f|Figurka młodego gracza|3|g',
+'e|Kosz owoców|🍎','e|Złota karta|💳','e|Kamera „The Decision”|🎥','e|Piłka futbolowa|🏈','e|Mata treningowa|🧘',
+'j|Koszulka All-Star|23|g','e|Widokówka z Akron|🏙️','e|Notes z faktami|📒','e|Statuetka Debiutanta Roku|🌟','e|Książka o edukacji|📚',
+'e|Zegarek długowieczności|⌚','e|Buty do rzutów|👟','j|Koszulka All-NBA|23|k','f|Figurka rekordzisty|23|w','e|Medal najlepszego strzelca|🎖️','j|Koszulka Team USA nr 6|6|u']
+ .map(x=>{const a=x.split('|');return{t:a[0],n:a[1],x:a[2],c:PAL[a[3]]||PAL.p}});
+function ic(it,px){
+ if(it.t==='e')return '<span style="font-size:'+Math.round(px*.8)+'px;line-height:1">'+it.x+'</span>';
+ const b=it.c[0],f=it.c[1],st='stroke="'+f+'" stroke-width="3" stroke-linejoin="round"';
+ const g=it.t==='j'
+  ?'<path d="M20 6L6 14l6 12 6-3v35h28V23l6 3 6-12-14-8c-2 6-6 9-12 9s-10-3-12-9z" fill="'+b+'" '+st+'/><text x="32" y="46" text-anchor="middle" font-size="19" font-weight="800" font-family="Arial" fill="'+f+'">'+it.x+'</text>'
+  :'<ellipse cx="32" cy="58" rx="20" ry="4" fill="#1b1030" opacity=".35"/><rect x="23" y="38" width="7" height="18" rx="2" fill="'+b+'"/><rect x="34" y="38" width="7" height="18" rx="2" fill="'+b+'"/><rect x="22" y="20" width="20" height="20" rx="4" fill="'+b+'" '+st+'/><text x="32" y="35" text-anchor="middle" font-size="12" font-weight="800" font-family="Arial" fill="'+f+'">'+(it.x||'')+'</text><circle cx="32" cy="11" r="7" fill="'+f+'"/><path d="M42 24l8-12" stroke="'+f+'" stroke-width="5" stroke-linecap="round"/><circle cx="52" cy="8" r="6" fill="#e8751a" stroke="#5a2a08" stroke-width="1.5"/>';
+ return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 64 64" aria-hidden="true">'+g+'</svg>'}
+const calKey=()=>'lebronCal:'+($('whoName').textContent||'gosc');
+const calLoad=()=>{try{return JSON.parse(localStorage.getItem(calKey()))||{}}catch(e){return{}}};
+let calShow=0;
+function cal(){
+ const n=new Date(),y=n.getFullYear(),m=n.getMonth(),td=n.getDate(),N=new Date(y,m+1,0).getDate();
+ const id=y+'-'+(m+1),got=new Set(calLoad()[id]||[]);
+ $('calInfo').textContent='Kalendarz na '+n.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})+'. Każdego dnia odbierasz nowy przedmiot do kolekcji: koszulkę, figurkę lub pamiątkę. Dni, które minęły, da się nadrobić, a przyszłe są zablokowane.';
+ let st=0,d=got.has(td)?td:td-1;while(d>=1&&got.has(d)){st++;d--}
+ $('cOpen').textContent=got.size;$('cStreak').textContent=st;$('cLeft').textContent=td-[...got].filter(x=>x<=td).length;
+ const g=$('calGrid');g.innerHTML='';
+ ['Pn','Wt','Śr','Cz','Pt','So','Nd'].forEach(w=>g.append(mk('span','wd',w)));
+ for(let i=(new Date(y,m,1).getDay()+6)%7;i>0;i--)g.append(mk('span'));
+ for(let k=1;k<=N;k++){
+  const open=got.has(k),lock=k>td;
+  const b=mk('button','day'+(open?' open':'')+(lock?' lock':'')+(k===td?' today':''));
+  b.append(mk('span','',String(k)));
+  if(open)b.insertAdjacentHTML('beforeend','<small>'+ic(ITEMS[k-1],22)+'</small>');else if(lock)b.append(mk('small','','🔒'));
+  b.setAttribute('aria-label','Dzień '+k+(open?', odebrany':lock?', zablokowany':', do odebrania'));
+  b.disabled=lock;
+  b.onclick=()=>{if(!got.has(k)){got.add(k);const a=calLoad();a[id]=[...got];try{localStorage.setItem(calKey(),JSON.stringify(a))}catch(e){}}calShow=k;cal()};
+  g.append(b)}
+ const r=$('calRew');r.innerHTML='';
+ if(calShow&&got.has(calShow)){const c=CAL[calShow-1],it=ITEMS[calShow-1],ib=mk('div','big');ib.innerHTML=ic(it,96);
+  r.append(ib,mk('div','meta','Dzień '+calShow+' • '+TL[it.t]+' • '+c[1]),mk('h3','',it.n),mk('p','',c[2]))}
+ else r.append(mk('p','','Kliknij fioletowy dzień, aby odebrać przedmiot do kolekcji.'));
+ if(got.size===N)r.append(mk('p','qf','👑 Odznaka Króla Parkietu – kolekcja miesiąca jest kompletna!'));
+ const sh=$('shelf');sh.innerHTML='';const cnt={j:0,f:0,e:0};got.forEach(k=>cnt[ITEMS[k-1].t]++);
+ $('shelfInfo').textContent='Koszulki: '+cnt.j+' • Figurki: '+cnt.f+' • Pamiątki: '+cnt.e+' • Razem: '+got.size+' z '+N;
+ for(let k=1;k<=N;k++){const it=ITEMS[k-1],has=got.has(k),sl=mk('button','slot'+(has?' has':''));
+  if(has){sl.insertAdjacentHTML('beforeend',ic(it,48));sl.append(mk('span','',it.n));sl.onclick=()=>{calShow=k;cal();$('calRew').scrollIntoView({behavior:'smooth',block:'nearest'})}}
+  else{sl.append(mk('i','','?'),mk('span','','Dzień '+k));sl.disabled=true}
+  sh.append(sl)}}
+window.addEventListener('hashchange',()=>{if(location.hash==='#kalendarz')cal()});
+
+/* ===== SKLEP ===== */
+const SHOP=['j|Koszulka fioletowa nr 6|6|p|149|Koszulki','j|Koszulka złota nr 23|23|g|149|Koszulki','j|Koszulka biała nr 6|6|w|149|Koszulki',
+'j|Koszulka bordowa retro nr 23|23|v|139|Koszulki','j|Koszulka Team USA nr 6|6|u|159|Koszulki',
+'f|Figurka kolekcjonerska|23|p|89|Figurki','f|Figurka złota edycja|6|g|99|Figurki',
+'e|Szalik fana|🧣||39|Dodatki','e|Czapka z daszkiem|🧢||55|Dodatki','e|Skarpety sportowe|🧦||25|Dodatki','e|Plecak szkolny|🎒||119|Dodatki',
+'e|Kubek Króla Parkietu|☕||35|Dom','e|Plakat „Wybraniec”|🖼️||29|Dom',
+'e|Piłka do koszykówki|🏀||99|Sport','e|Buty do koszykówki|👟||229|Sport','e|Bidon sportowy|🥤||29|Sport']
+ .map((x,i)=>{const a=x.split('|');return{id:i+1,t:a[0],n:a[1],x:a[2],c:PAL[a[3]]||PAL.p,pr:+a[4],cat:a[5]}});
+let shopCat='Wszystkie',lastAdd='',SD={cart:{},orders:[]};
+const money=v=>v.toFixed(2).replace('.',',')+' zł';
+const sKey=()=>'lebronShop:'+($('whoName').textContent||'gosc');
+function sLoad(){try{const o=JSON.parse(localStorage.getItem(sKey()));if(o&&typeof o==='object')return{cart:o.cart||{},orders:Array.isArray(o.orders)?o.orders:[]}}catch(e){}return{cart:{},orders:[]}}
+const sSave=()=>{try{localStorage.setItem(sKey(),JSON.stringify(SD))}catch(e){}};
+const cartIds=()=>Object.keys(SD.cart).filter(id=>SHOP[id-1]&&SD.cart[id]>0);
+function shop(){SD=sLoad();drawShop()}
+function drawShop(){
+ const ch=$('shopChips');ch.innerHTML='';
+ ['Wszystkie',...new Set(SHOP.map(p=>p.cat))].forEach(c=>{const b=mk('button',c===shopCat?'on':'',c);b.onclick=()=>{shopCat=c;drawShop()};ch.append(b)});
+ const g=$('shopGrid');g.innerHTML='';
+ SHOP.filter(p=>shopCat==='Wszystkie'||p.cat===shopCat).forEach(p=>{
+  const d=mk('div','fact prod'),i=mk('div','big');i.innerHTML=ic(p,88);
+  const b=mk('button','','Dodaj do koszyka');b.onclick=()=>{SD.cart[p.id]=(SD.cart[p.id]||0)+1;lastAdd=p.n;sSave();$('cartMsg').textContent='';drawShop()};
+  d.append(i,mk('h3','',p.n),mk('p','price',money(p.pr)),b);g.append(d)});
+ const c=$('cartList');c.innerHTML='';let tot=0,cnt=0;
+ cartIds().forEach(id=>{const p=SHOP[id-1],q=SD.cart[id];tot+=p.pr*q;cnt+=q;
+  const r=mk('div','item'),sp=mk('span','',p.n);sp.append(mk('small','',money(p.pr)+' × '+q+' = '+money(p.pr*q)));
+  const a=mk('div','acts');
+  [['−',-1,'Mniej'],['+',1,'Więcej'],['🗑',0,'Usuń z koszyka']].forEach(([t,dl,al])=>{
+   const b=mk('button',dl?'sec':'del',t);b.setAttribute('aria-label',al+': '+p.n);
+   b.onclick=()=>{const n=dl?q+dl:0;if(n>0)SD.cart[id]=n;else delete SD.cart[id];sSave();drawShop()};a.append(b)});
+  r.append(sp,a);c.append(r)});
+ if(!cnt)c.textContent='Koszyk jest pusty. Dodaj coś z oferty powyżej.';
+ $('cartTot').textContent=cnt?'Razem: '+money(tot)+' ('+cnt+' szt.)':'';
+ $('orderBtn').disabled=!cnt;$('clearCart').disabled=!cnt;
+ $('cbTxt').textContent=(lastAdd?'✅ Dodano: '+lastAdd+'. ':'')+(cnt?'🧺 W koszyku: '+cnt+' szt. • Razem: '+money(tot):'🧺 Koszyk jest pusty');lastAdd='';
+ $('whoCart').textContent='🧺 '+cnt+' szt. • '+money(tot);
+ document.querySelector('nav a[data-p=sklep]').textContent='🛍 Sklep'+(cnt?' ('+cnt+')':'');
+ const o=$('orders');o.innerHTML='';
+ if(!SD.orders.length)o.textContent='Nie masz jeszcze zamówień.';
+ SD.orders.slice().reverse().forEach(x=>{const r=mk('div','item'),sp=mk('span','','Zamówienie nr '+x.no+' • '+x.date);sp.append(mk('small','',x.items+' • '+money(x.total)));r.append(sp);o.append(r)})}
+$('orderBtn').onclick=()=>{
+ const ids=cartIds();if(!ids.length)return;let tot=0;
+ const items=ids.map(id=>{const p=SHOP[id-1],q=SD.cart[id];tot+=p.pr*q;return q+'× '+p.n}).join(', ');
+ const no=String(SD.orders.length+1).padStart(3,'0');
+ SD.orders.push({no,date:new Date().toLocaleDateString('pl-PL'),items,total:tot});SD.cart={};sSave();drawShop();
+ $('cartMsg').textContent='✅ Zamówienie nr '+no+' złożone! To sklep szkolny, więc nic nie płacisz i nic nie wysyłamy.'};
+$('cbGo').onclick=()=>$('cartHead').scrollIntoView({behavior:'smooth'});
+$('clearCart').onclick=()=>{SD.cart={};sSave();drawShop()};
+
+/* ===== LOSOWANIE, MEMORY, OSIĄGNIĘCIA ===== */
+$('rndBtn').onclick=()=>{const f=[...document.querySelectorAll('#ciekawostki .fact,#malo .fact')];
+ const x=f[Math.floor(Math.random()*f.length)],o=$('rndOut');o.textContent='';
+ o.append(mk('b','',x.querySelector('h3').textContent),mk('p','',x.querySelector('p').textContent))};
+
+let mm=null;
+const memBest=()=>{try{return +localStorage.getItem('lebronMem')||0}catch(e){return 0}};
+function memStart(){const pk=[0,1,5,8,12,17,26,27],d=[...pk,...pk].map(k=>({k,up:false,done:false}));
+ for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+ mm={d,sel:[],mv:0,lock:false};$('memMsg').textContent='';memDraw()}
+function memDraw(){const g=$('mem');g.innerHTML='';
+ mm.d.forEach((c,i)=>{const sh=c.up||c.done,b=mk('button','mc'+(sh?' up':'')+(c.done?' done':''));
+  if(sh)b.innerHTML=ic(ITEMS[c.k],44);else b.textContent='?';
+  b.setAttribute('aria-label',sh?ITEMS[c.k].n:'Zakryta karta '+(i+1));b.disabled=c.done;b.onclick=()=>memFlip(i);g.append(b)});
+ $('mvC').textContent=mm.mv;$('mvB').textContent=memBest()||'–'}
+function memFlip(i){const c=mm.d[i];if(mm.lock||c.up||c.done)return;c.up=true;mm.sel.push(i);
+ if(mm.sel.length<2){memDraw();return}
+ mm.mv++;const [a,b]=mm.sel.map(x=>mm.d[x]);mm.sel=[];
+ if(a.k===b.k){a.done=b.done=true;a.up=b.up=false;
+  if(mm.d.every(x=>x.done)){const best=memBest(),rec=!best||mm.mv<best;
+   if(rec){try{localStorage.setItem('lebronMem',mm.mv)}catch(e){}}
+   $('memMsg').textContent='🏆 Wszystkie pary w '+mm.mv+' ruchach!'+(rec?' Nowy rekord!':'')}
+  memDraw()}
+ else{mm.lock=true;memDraw();setTimeout(()=>{a.up=b.up=false;mm.lock=false;memDraw()},800)}}
+$('memBtn').onclick=memStart;
+
+const BADGES=[
+ ['🏀','Pierwszy rzut','Zapisz wynik w minigrze',()=>scores().length>0],
+ ['🎯','Snajper','Zdobądź 20 punktów lub więcej w minigrze',()=>scores().some(x=>x.pts>=20)],
+ ['🧠','Znawca','Odpowiedz bezbłędnie w quizie',()=>qBest()>=QZ.length],
+ ['🃏','Dobra pamięć','Ukończ memory w 14 ruchach lub mniej',()=>memBest()>0&&memBest()<=14],
+ ['🎁','Kolekcjoner','Odbierz 10 przedmiotów w kalendarzu',()=>Object.values(calLoad()).reduce((a,v)=>a+v.length,0)>=10],
+ ['🛍','Pierwsze zakupy','Złóż zamówienie w sklepie',()=>SD.orders.length>0],
+ ['✍','Autor','Dodaj własny wpis na blogu',()=>posts.some(p=>p.author===$('whoName').textContent)]];
+function badges(){const g=$('badgeGrid');g.innerHTML='';let n=0;
+ BADGES.forEach(([i,t,d,f])=>{let ok=false;try{ok=!!f()}catch(e){}if(ok)n++;
+  const x=mk('div','fact prod'+(ok?'':' off')),e=mk('div','big',ok?i:'🔒');e.style.fontSize='2.4rem';
+  x.append(e,mk('h3','',t),mk('p','',d),mk('p','qf',ok?'✅ Zdobyte':'Jeszcze nie'));g.append(x)});
+ $('badgeInfo').textContent='Zdobyte odznaki: '+n+' z '+BADGES.length+'. Zdobywasz je, grając, rozwiązując quiz, zbierając przedmioty i kupując w sklepie.'}
+window.addEventListener('hashchange',()=>{if(location.hash==='#osiagniecia')badges()});
+
+/* ===== LOGOWANIE DO STRONY ===== */
+const UKEY='lebronUser';
+function enter(u){isAdmin=true;document.body.classList.remove('lock');document.body.classList.add('in');
+ $('whoName').textContent=u;openForm(null);renderAdmin();cal();shop();badges();show()}
+function login(){const u=$('gU').value.trim(),pw=$('gP').value;
+ if(!u){$('gErr').textContent='Wpisz login.';return}
+ if(pw!==PASS){$('gErr').textContent='Błędne hasło.';$('gP').value='';return}
+ try{sessionStorage.setItem(UKEY,u)}catch(e){}
+ $('gP').value='';$('gErr').textContent='';enter(u)}
+function logout(){try{sessionStorage.removeItem(UKEY)}catch(e){}
+ isAdmin=false;document.body.classList.remove('in');document.body.classList.add('lock');
+ $('whoName').textContent='';$('gU').value='';renderAdmin();location.hash='#home';$('gU').focus()}
+$('gBtn').onclick=login;
+$('gate').onkeydown=e=>{if(e.key==='Enter')login()};
+$('outBtn').onclick=logout;
+
+const links=document.querySelectorAll('nav a');
+function show(){let id=(location.hash||'#home').slice(1);
+ if(!$(id)||!$(id).classList.contains('page'))id='home';
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+ links.forEach(a=>a.classList.toggle('active',a.dataset.p===id));window.scrollTo(0,0)}
+window.addEventListener('hashchange',show);
+setLogo();openForm(null);editNews(null);render();renderNews();quiz();bday();cal();shop();memStart();show();startGame();
+try{const u=sessionStorage.getItem(UKEY);if(u)enter(u)}catch(e){}
+</script>
+</body>
+</html>
